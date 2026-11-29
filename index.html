@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shalom Karunwi: Strategy and Energy Analyst</title>
-<meta name="description" content="Shalom Karunwi is a strategy and energy analyst working on Nigeria's power sector. Author of the Nigeria Power Sector Intelligence Report and designer of the Nextier Power Sector Market Index.">
-<meta property="og:title" content="Shalom Karunwi: Strategy and Energy Analyst">
-<meta property="og:description" content="Research, technical work and speaking on Nigeria's power sector.">
+<title>Shalom Karunwi: Researcher and analyst, emerging markets</title>
+<meta name="description" content="Shalom Karunwi is a multidisciplinary researcher, analyst and creative professional exploring the complexities and opportunities of emerging markets, currently embedded in Nigeria's energy sector.">
+<meta property="og:title" content="Shalom Karunwi: Researcher and analyst, emerging markets">
+<meta property="og:description" content="Research, data, policy and communication across emerging markets, from Nigeria's energy sector to work spanning 18 African countries.">
 <meta property="og:image" content="files/portrait.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2322262A'/%3E%3Cpath d='M16 4 L10 28 M16 4 L22 28 M7 11 H25 M9 17 H23' stroke='%23E8EBE8' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,8 +50,13 @@
   --fs-body:17px;           /* body text, never smaller on mobile */
   --w-label:500; --fs-label:11px; --track-label:.14em;  /* small labels: sheet numbers, coordinates, nav */
 
-  /* A-01 hero */
+  /* A-01 landing and nav */
   --hero-bg:var(--ink); --hero-ink:#ECEBE6; --hero-muted:var(--concrete-light);
+  --hero-text:#FFFFFF;      /* the hero name and labels are white, per the brief */
+  --hero-shade:rgb(29 28 30 / .35); --hero-shade-strong:rgb(29 28 30 / .55);
+  --hero-scrim:rgb(29 28 30 / .32);  /* darkens the blurred plaza behind the text */
+  --card:min(64cqw,33svh); --card-radius:14px;  /* speaking-photo stack on the landing */
+  --gutter:clamp(18px,4vw,40px); --fs-nav:12px;
   --sheet-radius:22px; --grid-opacity:.4;
   --flaps-h:0px;            /* height of the sticky flap strip, set when it goes sticky */
   /* Motion */
@@ -148,36 +153,122 @@ img,iframe,svg{max-width:100%}
 figcaption{font-family:var(--display);font-size:15px;color:var(--muted);margin-top:8px}
 
 /* A-01 Home */
-/* Dark drafting table. Sticky, so the white sheet (.sheet-up) slides up over it on scroll. */
-.hero-stage{position:relative;timeline-scope:--sheet}
-.hero-dark{
-  --ink:var(--hero-ink);--muted:var(--hero-muted);--panel:transparent;
-  position:sticky;top:var(--flaps-h);z-index:0;margin:7px 7px 0;overflow:hidden;box-sizing:border-box;
-  min-height:min(calc(100svh - var(--flaps-h) - 110px),820px);
-  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;
-  padding:56px 40px 88px;color:var(--ink);background:var(--hero-bg);isolation:isolate;
+/* ---------- A-01 landing: full-bleed intro video that settles on the hero still ---------- */
+.landing{position:relative;height:100svh;min-height:520px;overflow:hidden;background:var(--hero-bg);color:var(--hero-text);container-type:inline-size}
+body:not(.t-home) .landing{display:none}
+.landing-media,.landing-media > *,.landing-media picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.landing-still{z-index:0}
+/* The ending: the plaza blurs and darkens behind a portrait, so the name and tagline stand out */
+.landing-blur{z-index:1;transition:opacity 1s var(--ease)}
+.landing-scrim{z-index:1;background:var(--hero-scrim);transition:opacity 1s var(--ease)}
+.intro-on .landing-blur,.intro-on .landing-scrim{opacity:0}
+.intro-reveal .landing-blur,.intro-reveal .landing-scrim{transition-delay:.35s}
+.landing-poster{z-index:1;opacity:0;transition:opacity .4s ease}
+.landing-video{z-index:2;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.intro-on .landing-poster{opacity:1}
+.intro-on .landing-video.is-playing{opacity:1}
+.landing::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3;pointer-events:none;background:linear-gradient(to top,var(--hero-shade-strong),transparent)}
+.landing-centre{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--nav-h,64px) + 8px) var(--gutter) calc(env(safe-area-inset-bottom,0px) + 70px);text-align:center}
+/* The ending: a fanned stack of speaking photos that turns, with the name and title beside it */
+.stage{width:100%;max-width:1120px;display:grid;justify-items:center;gap:30px}
+.stage-cards{position:relative;width:var(--card);aspect-ratio:1/1;perspective:1000px;margin-top:calc(var(--card) * .16)}
+.stage-card{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:var(--card-radius);
+  box-shadow:0 18px 44px var(--hero-shade-strong);opacity:0;transform:scale(.85);pointer-events:none;cursor:pointer;
+  transition:transform .8s var(--ease),opacity .8s var(--ease)}
+.stage-card.is-active{z-index:3;opacity:1;transform:none;pointer-events:none;cursor:default}
+.stage-card.is-prev{z-index:2;opacity:1;pointer-events:auto;transform:translateX(calc(var(--card) * -.2)) translateY(calc(var(--card) * -.16)) scale(.85) rotateY(15deg)}
+.stage-card.is-next{z-index:2;opacity:1;pointer-events:auto;transform:translateX(calc(var(--card) * .2)) translateY(calc(var(--card) * -.16)) scale(.85) rotateY(-15deg)}
+/* Intro: the stack arrives closed, then fans out */
+.intro-on .stage-card{opacity:0;transform:translateY(16px) scale(.94)}
+.intro-reveal .stage-card.is-active{transition-delay:.35s}
+.intro-reveal .stage-card.is-prev,.intro-reveal .stage-card.is-next{transition-delay:.85s}
+.stage-text{display:flex;flex-direction:column;align-items:center}
+.landing h1{margin:0;font-family:var(--display);font-weight:var(--w-display);text-transform:uppercase;letter-spacing:var(--track-display);
+  font-size:14cqw;line-height:.88;color:var(--hero-text);text-shadow:0 2px 28px var(--hero-shade)}
+.landing h1 span{display:block}
+.landing h1:focus{outline:none}
+.landing-tag{margin:16px 0 0;max-width:34ch;text-wrap:balance;font-size:16px;line-height:1.5;color:var(--hero-text);text-shadow:0 1px 14px var(--hero-shade)}
+.stage-controls{display:flex;align-items:center;gap:16px;margin-top:20px}
+.stage-cap{max-width:24ch;color:var(--hero-text);opacity:.9;text-shadow:0 1px 10px var(--hero-shade);transition:opacity .25s ease,transform .25s ease;text-align:left}
+.stage-cap.is-swapping{opacity:0;transform:translateY(6px)}
+.stage-arrows{display:flex;gap:10px;flex:0 0 auto}
+.stage-arrow{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--hero-text);
+  background:rgb(255 255 255 / .12);border:1px solid rgb(255 255 255 / .55);transition:background-color .25s ease,color .25s ease}
+.stage-arrow:hover,.stage-arrow:focus-visible{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.stage-arrow:focus-visible{outline:2px solid var(--hero-text);outline-offset:3px}
+.landing-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:5;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gutter);color:var(--hero-text);text-shadow:0 1px 10px var(--hero-shade)}
+.landing-foot .label{color:inherit}
+.foot-right{justify-self:end;display:grid}
+.foot-right > *{grid-area:1/1;justify-self:end}
+.landing-chev,.landing-skip{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.landing-chev svg{filter:drop-shadow(0 1px 6px var(--hero-shade))}
+.landing-skip{display:none;font:inherit}
+.intro-on .landing-skip{display:inline-flex}
+@media (min-width:769px) and (orientation:landscape){
+  .landing{--card:min(30cqw,54svh)}
+  .stage{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:7cqw}
+  .stage-cards{justify-self:end}
+  .stage-text{align-items:flex-start;text-align:left}
+  .landing h1{font-size:6.6cqw;line-height:.92}
+  .landing-tag{font-size:19px;max-width:30ch;margin-top:22px}
+  .stage-controls{margin-top:30px}
 }
-.hero-dark::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:url("files/graphics/tile-grid.svg") 0 0/120px 120px;opacity:var(--grid-opacity)}
-.hero-dark h1{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(56px,8.4vw,118px);line-height:.92;letter-spacing:var(--track-display);margin:0 0 20px;color:var(--ink)}
-.hero-dark h1 span{display:block}
-.hero-dark h1:focus{outline:none}
-.hero-dark .role{color:var(--muted);margin:0;max-width:24ch}
-.hero-plan{aspect-ratio:1/1;width:100%;max-width:560px;justify-self:end}
-.hero-plan img{object-fit:contain;filter:invert(1);opacity:.8}
-.sheet-up{
-  position:relative;z-index:1;margin:-28px 7px 0;background:var(--sheet);
-  border-radius:var(--sheet-radius) var(--sheet-radius) 0 0;
-  box-shadow:0 -1px 0 color-mix(in srgb,var(--frame) 55%,transparent),0 -18px 40px rgba(0,0,0,.22);
+/* Intro states. html.intro-on: video playing, interface hidden, scroll locked. html.intro-reveal: interface fades in, staggered. */
+.fade{transition:opacity .9s var(--ease)}
+.intro-on .fade{opacity:0;pointer-events:none}
+.intro-reveal .fade{transition-delay:calc(.3s + var(--i,0) * .12s)}
+.intro-on,.intro-on body{overflow:hidden}
+
+/* ---------- Site nav: fixed, clear over the landing photo, solid over content ---------- */
+.site-nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--gutter) 10px;color:var(--ink);background:var(--paper);
+  border-bottom:1px solid var(--faint);transition:background-color .3s ease,color .3s ease,border-color .3s ease,opacity .9s var(--ease)}
+body.t-home .site-nav:not(.is-solid){background:transparent;border-color:transparent;color:var(--hero-text);text-shadow:0 1px 12px var(--hero-shade)}
+.nav-home,.nav-links > li > a,.menu-btn{font-family:var(--display);font-weight:var(--w-label);font-size:var(--fs-nav);letter-spacing:var(--track-label);text-transform:uppercase;line-height:1;color:inherit;text-decoration:none}
+.nav-home{display:inline-flex;align-items:center;min-height:44px;transition:opacity .3s ease}
+body.t-home .site-nav:not(.is-solid) .nav-home{opacity:0;pointer-events:none}
+.nav-links{display:flex;gap:32px;list-style:none;margin:0;padding:0}
+.nav-links > li > a{display:inline-flex;align-items:center;min-height:44px}
+.nav-links a[aria-current]{color:var(--accent)}
+body.t-home .site-nav:not(.is-solid) .nav-links a[aria-current]{color:inherit}
+.has-sub{position:relative}
+.nav-sub{position:absolute;top:100%;left:-18px;min-width:250px;list-style:none;margin:0;padding:8px 0;background:var(--paper);color:var(--ink);text-shadow:none;
+  border:1px solid var(--faint);box-shadow:0 14px 34px rgb(29 28 30 / .12);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.has-sub:hover .nav-sub,.has-sub:focus-within .nav-sub{opacity:1;visibility:visible;transform:none}
+.has-sub.is-closed .nav-sub{opacity:0;visibility:hidden}
+.nav-sub a{display:flex;gap:14px;align-items:baseline;padding:10px 18px;font-size:16px;text-decoration:none;color:inherit}
+.nav-sub a:hover,.nav-sub a:focus-visible{color:var(--accent)}
+.nav-no{font-weight:var(--w-label);font-size:var(--fs-label);letter-spacing:var(--track-label);color:var(--muted)}
+.menu-btn{display:none;min-height:44px;min-width:44px;justify-content:flex-end;align-items:center;background:none;border:0;padding:0;cursor:pointer;font-family:var(--display)}
+/* Full-screen menu on phones */
+.menu{position:fixed;inset:0;z-index:39;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);
+  padding:calc(env(safe-area-inset-top,0px) + 84px) var(--gutter) calc(env(safe-area-inset-bottom,0px) + 32px)}
+.menu[hidden]{display:none}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu > ul > li{border-top:1px solid var(--faint)}
+.menu > ul > li:last-child{border-bottom:1px solid var(--faint)}
+.menu-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.menu-big{display:block;padding:14px 0;font-family:var(--display);font-weight:var(--w-display);font-size:40px;line-height:1.1;letter-spacing:var(--track-display);color:inherit;text-decoration:none}
+.menu-big[aria-current]{color:var(--accent)}
+.sub-toggle{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--faint);background:none;color:inherit;font:inherit;font-size:22px;line-height:1;cursor:pointer}
+.sub-toggle::before{content:"+"}
+.sub-toggle[aria-expanded="true"]::before{content:"\2013"}
+.menu-sub{padding:0 0 14px}
+.menu-sub a{display:flex;gap:14px;align-items:baseline;min-height:44px;padding:8px 0;font-size:19px;text-decoration:none;color:inherit}
+.menu-open .site-nav{background:var(--paper);color:var(--ink);text-shadow:none;border-color:transparent}
+.menu-open .site-nav .nav-home{opacity:1;pointer-events:auto}
+.menu-open,.menu-open body{overflow:hidden}
+@media (max-width:768px){
+  .nav-links{display:none}
+  .menu-btn{display:inline-flex}
 }
-@supports (animation-timeline:view()){
-  .sheet-up{view-timeline:--sheet block}
-  .hero-dark > *{animation:heroRecede linear both;animation-timeline:--sheet;animation-range:entry 0% entry 85%}
-}
-@keyframes heroRecede{to{opacity:.2;transform:translateY(-40px)}}
+@media (min-width:769px){.menu{display:none!important}}
+/* The fixed nav sits over the sheets on every route except Home, where the landing comes first */
+body:not(.t-home) .book{padding-top:calc(var(--nav-h,64px) + 20px)}
 @media (prefers-reduced-motion:reduce){
-  .hero-dark{position:relative;top:auto}
-  .hero-dark > *{animation:none}
+  .fade,.site-nav,.nav-home,.nav-sub,.landing-video,.landing-poster,.landing-blur,.landing-scrim,.stage-card,.stage-cap{transition:none}
 }
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center;padding:40px 32px 36px}
 .role{font-family:var(--display);font-weight:var(--w-strong);color:var(--ink);font-size:clamp(19px,2vw,23px);margin:0 0 14px}
@@ -387,10 +478,8 @@ html.viewer-open{overflow:hidden}
 .links a:hover span:first-child{color:var(--ink)}
 
 @media (max-width:900px){
-  .hero,.hero-dark,.report.lead,.project,.podcast,.about,.contact,.talk{grid-template-columns:1fr}
+  .hero,.report.lead,.project,.podcast,.about,.contact,.talk{grid-template-columns:1fr}
   .hero{padding:36px 20px 28px}
-  .hero-dark{padding:36px 20px 56px;gap:4px;align-content:start}
-  .hero-plan{aspect-ratio:4/5;width:min(100%,calc(42svh * .8));max-width:none}
   .reports{grid-template-columns:1fr}
   .toolkit,.certs ul{grid-template-columns:1fr}
   .titleblock{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -429,7 +518,7 @@ html.viewer-open{overflow:hidden}
 }
 /* Sticky flap strip on phones, clear of the notch */
 @media (max-width:767px){
-  .flaps{position:sticky;top:0;z-index:6;margin:0 -24px;padding:calc(env(safe-area-inset-top,0px) + 8px) 30px 0;
+  .flaps{position:sticky;top:var(--nav-h,0px);z-index:6;margin:0 -24px;padding:calc(env(safe-area-inset-top,0px) + 8px) 30px 0;
     background-color:var(--tone,var(--desk));transition:background-color .6s ease}
 }
 @media (max-width:560px){.flaps{margin:0 -12px;padding-left:20px;padding-right:20px}}
@@ -460,8 +549,150 @@ html.viewer-open{overflow:hidden}
   .motion .focus-list.is-focusing > :hover,.motion .focus-list.is-focusing > :focus-within{opacity:1}
 }
 </style>
+<script>
+/* Intro: decide before first paint whether the opening video plays. html.intro-on = play; html.intro-done = go straight to the final hero. */
+(function(){
+  var r=document.documentElement,skip=false,c=navigator.connection||{};
+  try{ if(sessionStorage.getItem("introSeen")==="1") skip=true }catch(e){}
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||"")) skip=true;
+  var h=location.hash; if(h&&h!=="#"&&h!=="#home") skip=true;
+  r.classList.add(skip?"intro-done":"intro-on");
+  /* Safety net: whatever happens below, the page is never locked for long */
+  if(!skip) setTimeout(function(){ if(r.classList.contains("intro-on")){ r.classList.remove("intro-on"); r.classList.add("intro-reveal") } },9000);
+})();
+</script>
 </head>
 <body class="t-home">
+
+<header class="site-nav fade" style="--i:4">
+  <a class="nav-home" href="#home">Shalom Karunwi</a>
+  <nav aria-label="Main">
+    <ul class="nav-links">
+      <li class="has-sub">
+        <a href="#work" data-nav="work">Work</a>
+        <ul class="nav-sub" aria-label="Work sections">
+          <li><a href="#work-research"><span class="nav-no">A-02</span>Research</a></li>
+          <li><a href="#work-technical"><span class="nav-no">A-03</span>Technical work</a></li>
+          <li><a href="#work-presentations"><span class="nav-no">A-04</span>Presentations</a></li>
+          <li><a href="#work-speaking"><span class="nav-no">A-05</span>Speaking and media</a></li>
+        </ul>
+      </li>
+      <li><a href="#about" data-nav="about">About</a></li>
+      <li><a href="#contact" data-nav="contact">Contact</a></li>
+    </ul>
+  </nav>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<div class="menu" id="menu" hidden>
+  <ul>
+    <li>
+      <div class="menu-row">
+        <a class="menu-big" href="#work" data-nav="work">Work</a>
+        <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-work" aria-label="Show Work sections"></button>
+      </div>
+      <ul class="menu-sub" id="menu-work" hidden>
+        <li><a href="#work-research"><span class="nav-no">A-02</span>Research</a></li>
+        <li><a href="#work-technical"><span class="nav-no">A-03</span>Technical work</a></li>
+        <li><a href="#work-presentations"><span class="nav-no">A-04</span>Presentations</a></li>
+        <li><a href="#work-speaking"><span class="nav-no">A-05</span>Speaking and media</a></li>
+      </ul>
+    </li>
+    <li><a class="menu-big" href="#about" data-nav="about">About</a></li>
+    <li><a class="menu-big" href="#contact" data-nav="contact">Contact</a></li>
+  </ul>
+</div>
+
+<!-- A-01 landing. The intro video ends on the same frame as the hero still, which then stays as the background. -->
+<section class="landing" id="landing" aria-labelledby="home-h">
+  <div class="landing-media">
+    <picture class="landing-still">
+      <source media="(max-width: 768px), (orientation: portrait)" srcset="files/photos/hero-mobile.jpg" width="720" height="1280">
+      <img src="files/photos/hero-desktop.jpg" alt="" width="1280" height="720" fetchpriority="high">
+    </picture>
+    <picture class="landing-blur">
+      <source media="(max-width: 768px), (orientation: portrait)" srcset="files/photos/hero-mobile-blur.jpg" width="720" height="1280">
+      <img src="files/photos/hero-desktop-blur.jpg" alt="" width="1280" height="720">
+    </picture>
+    <div class="landing-scrim"></div>
+    <video class="landing-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  </div>
+  <div class="landing-centre">
+    <div class="stage">
+      <div class="stage-cards" role="group" aria-roledescription="carousel" aria-label="Speaking engagements">
+        <img class="stage-card is-active" src="files/photos/talk-nwec.webp" alt="Shalom Karunwi hosting Nigeria's Annual Wind Energy Roundtable 2026 in Abuja" data-cap="Host · Nigeria's Annual Wind Energy Roundtable 2026" width="800" height="800">
+        <img class="stage-card is-next" src="files/photos/talk-devfest.webp" alt="Shalom Karunwi presenting the digital and tradable services synthesis at Nextier DevFest 2026, Abuja" data-cap="Presenter · Nextier Development Festival 2026" width="800" height="800" aria-hidden="true">
+        <img class="stage-card" src="files/photos/talk-power-dialogue.webp" alt="Shalom Karunwi on the panel at the 121st Power Dialogue, Abuja" data-cap="Panellist · 121st Power Dialogue" width="800" height="800" aria-hidden="true">
+        <img class="stage-card" src="files/photos/talk-niep-sip.webp" alt="Shalom Karunwi presenting at the NIEP-SIP stakeholder workshop" data-cap="Presenter · NIEP-SIP stakeholder workshop" width="800" height="800" aria-hidden="true">
+        <img class="stage-card is-prev" src="files/photos/talk-nrgi.webp" alt="Shalom Karunwi in a working session at the NRGI validation workshop, Abuja" data-cap="Presenter · NRGI validation workshop" width="800" height="800" aria-hidden="true">
+      </div>
+      <div class="stage-text">
+        <h1 id="home-h" class="fade" style="--i:1" tabindex="-1"><span>Shalom</span> <span>Karunwi</span></h1>
+        <p class="landing-tag fade" style="--i:2">Multidisciplinary researcher, analyst, and creative professional exploring the complexities and opportunities of emerging markets</p>
+        <div class="stage-controls fade" style="--i:3">
+          <div class="stage-arrows">
+            <button class="stage-arrow" type="button" data-step="-1" aria-label="Previous engagement"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+            <button class="stage-arrow" type="button" data-step="1" aria-label="Next engagement"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+          <p class="stage-cap label" aria-live="off">Host · Nigeria's Annual Wind Energy Roundtable 2026</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="landing-foot">
+    <span class="label fade" style="--i:5">7N 3E</span>
+    <span class="label fade" style="--i:6">A-01</span>
+    <div class="foot-right">
+      <button class="landing-chev fade" style="--i:7" type="button" aria-label="Scroll to content"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+      <button class="landing-skip label" type="button">Skip</button>
+    </div>
+  </div>
+</section>
+<script>
+/* Intro video. Runs straight after the landing markup so the first frame shows at once. Any failure ends on the final hero. */
+(function(){
+  var root=document.documentElement;
+  if(!root.classList.contains("intro-on")) return;
+  var L=document.getElementById("landing"),media=L.querySelector(".landing-media"),video=L.querySelector(".landing-video"),skip=L.querySelector(".landing-skip");
+  var done=false,ready=false,timers=[];
+  function finish(){
+    if(done) return; done=true;
+    timers.forEach(clearTimeout);
+    document.removeEventListener("keydown",onKey);
+    try{ video.pause() }catch(e){}
+    root.classList.remove("intro-on"); root.classList.add("intro-reveal"); /* video and poster fade out over 400 ms, revealing the still */
+    setTimeout(function(){ root.classList.remove("intro-reveal") },2600);
+    setTimeout(function(){ if(poster&&poster.parentNode) poster.parentNode.removeChild(poster); video.removeAttribute("src"); try{ video.load() }catch(e){} video.hidden=true },500);
+  }
+  function onKey(e){ if(e.key==="Escape"||e.key==="Esc") finish() }
+  var poster;
+  try{
+    var v=window.matchMedia("(max-width: 768px), (orientation: portrait)").matches?"mobile":"desktop";
+    poster=new Image(); poster.className="landing-poster"; poster.alt=""; poster.setAttribute("fetchpriority","high");
+    poster.src="files/photos/intro-start-"+v+".jpg";
+    media.insertBefore(poster,video);
+    document.addEventListener("keydown",onKey);
+    skip.addEventListener("click",finish);
+    try{ sessionStorage.setItem("introSeen","1") }catch(e){}
+    timers.push(setTimeout(function(){ if(!ready) finish() },2500)); /* not ready to play through in 2.5 s: skip */
+    video.muted=true; video.playsInline=true;
+    video.addEventListener("canplaythrough",function once(){
+      video.removeEventListener("canplaythrough",once);
+      if(done) return; ready=true;
+      var p=video.play();
+      if(p&&p.then) p.then(started,finish); else started();
+    });
+    video.addEventListener("ended",finish);
+    video.addEventListener("error",finish);
+    video.preload="auto"; video.src="files/video/intro-"+v+".mp4"; video.load();
+  }catch(e){ finish() }
+  function started(){
+    if(done) return;
+    video.classList.add("is-playing");
+    var len=isFinite(video.duration)&&video.duration>0?video.duration:6;
+    timers.push(setTimeout(finish,len*1000+600)); /* never hold the visitor longer than the clip */
+  }
+})();
+</script>
 
 <div class="book">
   <nav class="flaps" aria-label="Sheets">
@@ -478,20 +709,7 @@ html.viewer-open{overflow:hidden}
 
     <!-- A-01 Home -->
     <section class="page t-home is-active" id="home" data-index="0" aria-labelledby="home-h">
-      <div class="hero-stage">
-      <!-- Dark drafting-table hero. It stays put while the white sheet below slides up over it. -->
-      <header class="hero-dark">
-        <div class="hero-copy">
-          <h1 id="home-h" tabindex="-1"><span>Shalom</span><span>Karunwi</span></h1>
-          <p class="role">Strategy and energy analyst, Nigeria's power sector</p>
-          <!-- Logo mark (files/graphics/logo-sk.svg) goes here once it is finished by hand. -->
-        </div>
-        <figure class="photo hero-plan">
-          <img src="files/graphics/hero-plan.png" alt="" width="928" height="1152" onerror="this.parentNode.classList.add('missing')">
-          <span class="ph">Drawing to add: files/graphics/hero-plan.png</span>
-        </figure>
-      </header>
-      <div class="hero sheet-up">
+      <div class="hero">
         <div>
           <p class="lede">Trained as an architect, I now read a different kind of structure: why Nigeria's electricity sector works the way it does, and what the numbers say about how it could work better.</p>
           <div class="actions">
@@ -532,7 +750,6 @@ html.viewer-open{overflow:hidden}
             </a>
           </svg>
         </figure>
-      </div>
       </div>
       <div class="titleblock">
         <div><span>Project</span>Shalom Karunwi, portfolio</div>
@@ -943,8 +1160,10 @@ html.viewer-open{overflow:hidden}
       <div class="sheet-body">
         <div class="about">
           <div>
-            <p class="intro">Architecture taught me to read space, structure and constraint, and the relationship between a design and how people actually live inside it. I was always more interested in what drove the decisions than in the decisions themselves.</p>
-            <p>That curiosity took me to data, and data took me to energy. At Nextier Power I work across the electricity value chain, from generation and grid performance to distribution reform, tariff policy and transition planning, and I try to turn regulatory data into findings a decision-maker can act on.</p>
+            <p class="intro">Currently embedded in Nigeria's energy sector, I work across research, data, policy, and communication, turning complex systems into actionable insights and ideas into meaningful work.</p>
+            <p>The questions I work on are shared by emerging markets across Africa: who pays for the grid, why a country with Africa's largest gas reserves uses barely a quarter of its gas at home, how regulators set the rules, and how households and small businesses reach financial services. My work already crosses borders. I built the survey dashboard for the AfricaNenda Foundation's study of instant payments, with the World Bank and UNECA, covering 2,279 respondents in 18 African countries, and a financial inclusion dashboard for EFInA on smallholder farmers in Bauchi, Kano and Ebonyi.</p>
+            <p>At Nextier Power I work across the electricity value chain, from generation and grid performance to distribution reform, tariff policy and transition planning, and I try to turn regulatory data into findings a decision-maker can act on. I designed the Nextier Nigeria Power Sector Market Index, authored two chapters of the National Integrated Electricity Policy implementation plan for the Federal Ministry of Power, and co-developed a 20-year review of the sector for UKNIAF (FCDO). I also produce Connecting the Dots, Nextier's podcast on Africa's energy future, from research and script to edit and distribution.</p>
+            <p>I trained as an architect. Architecture taught me to read space, structure and constraint, and the relationship between a design and how people actually live inside it. I was always more interested in what drove the decisions than in the decisions themselves. That curiosity took me to data, and data took me to energy.</p>
             <p>Outside work, I build things for the pleasure of building them. Nigeria's infrastructure problems are ones I care about personally, not just professionally, and I think the country's energy transition is ultimately a story about people.</p>
           </div>
           <div>
@@ -1830,6 +2049,10 @@ html.viewer-open{overflow:hidden}
   var current=document.getElementById("home");
   var busy=false;
 
+  /* Until the sheets merge into Work (step 3), the new hashes point at the existing sheets */
+  var ALIAS={"work":"research","work-research":"research","work-technical":"technical","work-presentations":"slides","work-speaking":"speaking"};
+  var GROUP={research:"work",technical:"work",slides:"work",speaking:"work",about:"about",contact:"contact"};
+  function resolve(id){return ALIAS[id]||id}
   function byId(id){return pages.find(function(p){return p.id===id})||null}
   function loadEmbeds(page){
     page.querySelectorAll("iframe[data-src]").forEach(function(f){f.src=f.getAttribute("data-src");f.removeAttribute("data-src")});
@@ -1839,13 +2062,15 @@ html.viewer-open{overflow:hidden}
       if(f.getAttribute("data-page")===id) f.setAttribute("aria-current","page"); else f.removeAttribute("aria-current");
     });
     var active=flaps.find(function(f){return f.getAttribute("data-page")===id});
+    document.querySelectorAll("[data-nav]").forEach(function(a){ if(a.getAttribute("data-nav")===GROUP[id]) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current") });
     var bar=document.querySelector(".flaps");if(active&&bar){var l=active.offsetLeft,r=l+active.offsetWidth;if(l<bar.scrollLeft)bar.scrollLeft=l-8;else if(r>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=r-bar.clientWidth+8}
   }
   function focusHeading(page){
-    var h=page.querySelector("h1[tabindex],h2[tabindex]");
+    var h=page.id==="home"?document.getElementById("home-h"):page.querySelector("h1[tabindex],h2[tabindex]");
     if(h) h.focus({preventScroll:true});
   }
-  function bringBookIntoView(){
+  function bringBookIntoView(id){
+    if(id==="home"){ window.scrollTo(0,0); return }
     var top=book.getBoundingClientRect().top+window.scrollY;
     if(window.scrollY>top) window.scrollTo(0,top);
   }
@@ -1863,11 +2088,11 @@ html.viewer-open{overflow:hidden}
     if(instant||reduce){
       prev.classList.remove("is-active");
       next.classList.add("is-active");
-      current=next; bringBookIntoView(); if(!instant) focusHeading(next);
+      current=next; bringBookIntoView(next.id); if(!instant) focusHeading(next);
       return;
     }
     busy=true;
-    bringBookIntoView();
+    bringBookIntoView(next.id);
     if(forward){
       // The current page turns away to the left, revealing the next page beneath it.
       next.classList.add("is-active");
@@ -1892,16 +2117,16 @@ html.viewer-open{overflow:hidden}
       });
     }
   }
-  function finish(next){current=next;busy=false;focusHeading(next);var want=(location.hash||"#home").slice(1);if(byId(want)&&want!==current.id) route(false)}
+  function finish(next){current=next;busy=false;focusHeading(next);var want=resolve((location.hash||"#home").slice(1));if(byId(want)&&want!==current.id) route(false)}
 
   function route(instant){
-    var id=(location.hash||"#home").slice(1);
+    var id=resolve((location.hash||"#home").slice(1));
     show(byId(id)?id:"home",instant);
   }
   window.addEventListener("hashchange",function(){route(false)});
 
   // Start on whichever sheet the link points to, without animating.
-  var startId=(location.hash||"#home").slice(1);
+  var startId=resolve((location.hash||"#home").slice(1));
   if(byId(startId)&&startId!=="home"){current.classList.remove("is-active");current=byId(startId);current.classList.add("is-active");loadEmbeds(current)}
   document.body.className="t-"+current.id;
   markFlap(current.id);
@@ -2025,7 +2250,7 @@ html.viewer-open{overflow:hidden}
   var root=document.documentElement; root.classList.add("motion");
   if(reduce.addEventListener) reduce.addEventListener("change",function(e){root.classList.toggle("motion",!e.matches)});
 
-  var blocks=".sheet-up > *, .report, .contrib, .project, .guided-head, .gp, .toolkit > div, .slides-intro, .redact-note, .deck, .talk, .podcast > *, .about > div > *, .certs, .contact > *";
+  var blocks="#home .hero > *, .report, .contrib, .project, .guided-head, .gp, .toolkit > div, .slides-intro, .redact-note, .deck, .talk, .podcast > *, .about > div > *, .certs, .contact > *";
   var reveal=new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("is-in"); reveal.unobserve(e.target) } });
   },{rootMargin:"0px 0px -6% 0px"});
@@ -2090,6 +2315,87 @@ html.viewer-open{overflow:hidden}
     var html=new XMLSerializer().serializeToString(svg);
     slots.forEach(function(d){ d.innerHTML=html });
   }).catch(function(){ slots.forEach(function(d){ d.classList.add("missing") }) });
+})();
+/* Site nav: clear over the landing, solid elsewhere; desktop Work dropdown; full-screen menu on phones */
+(function(){
+  var root=document.documentElement,nav=document.querySelector(".site-nav"),landing=document.getElementById("landing");
+  if(!nav) return;
+  function setH(){ root.style.setProperty("--nav-h",nav.offsetHeight+"px") }
+  setH(); if("ResizeObserver" in window) new ResizeObserver(setH).observe(nav);
+  if(landing&&"IntersectionObserver" in window){
+    new IntersectionObserver(function(es){ nav.classList.toggle("is-solid",!es[0].isIntersecting) },{rootMargin:"-72px 0px 0px 0px"}).observe(landing);
+  }
+  var chev=landing&&landing.querySelector(".landing-chev");
+  if(chev) chev.addEventListener("click",function(){ var b=document.querySelector(".book"); window.scrollTo({top:b.getBoundingClientRect().top+window.scrollY,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}) });
+
+  /* Desktop dropdown: opens on hover and keyboard focus (CSS); Esc or choosing an item closes it */
+  var sub=nav.querySelector(".has-sub");
+  if(sub){
+    var top=sub.querySelector("a");
+    sub.addEventListener("keydown",function(e){ if(e.key==="Escape"){ sub.classList.add("is-closed"); top.focus() } });
+    sub.addEventListener("click",function(e){ if(e.target.closest(".nav-sub a")){ sub.classList.add("is-closed"); e.target.closest("a").blur() } });
+    sub.addEventListener("mouseleave",function(){ sub.classList.remove("is-closed") });
+    sub.addEventListener("focusout",function(e){ if(!sub.contains(e.relatedTarget)) sub.classList.remove("is-closed") });
+    top.addEventListener("focus",function(){ if(!sub.matches(":hover")) sub.classList.remove("is-closed") });
+  }
+
+  /* Phone menu */
+  var btn=nav.querySelector(".menu-btn"),menu=document.getElementById("menu");
+  if(!btn||!menu) return;
+  var toggle=menu.querySelector(".sub-toggle"),list=document.getElementById("menu-work");
+  function open(){ menu.hidden=false; root.classList.add("menu-open"); btn.setAttribute("aria-expanded","true"); btn.textContent="Close"; var f=menu.querySelector("a"); if(f) f.focus() }
+  function close(back){ if(menu.hidden) return; menu.hidden=true; root.classList.remove("menu-open"); btn.setAttribute("aria-expanded","false"); btn.textContent="Menu"; if(back) btn.focus() }
+  btn.addEventListener("click",function(){ menu.hidden?open():close(true) });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!menu.hidden) close(true) });
+  menu.addEventListener("click",function(e){ if(e.target.closest("a")) close(false) });
+  nav.querySelector(".nav-home").addEventListener("click",function(){ close(false) });
+  toggle.addEventListener("click",function(){
+    var on=toggle.getAttribute("aria-expanded")!=="true";
+    toggle.setAttribute("aria-expanded",String(on)); toggle.setAttribute("aria-label",(on?"Hide":"Show")+" Work sections"); list.hidden=!on;
+  });
+  window.matchMedia("(min-width: 769px)").addEventListener("change",function(e){ if(e.matches) close(false) });
+})();
+/* Landing stack: turns through the speaking photos. Autoplay runs once round the set, pauses on hover or focus, and stops for good on any interaction. */
+(function(){
+  var root=document.documentElement,landing=document.getElementById("landing");
+  var cards=landing?[].slice.call(landing.querySelectorAll(".stage-card")):[];
+  if(cards.length<3) return;
+  var n=cards.length,i=0,cap=landing.querySelector(".stage-cap"),stage=landing.querySelector(".stage");
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var visible=true,paused=false,stopped=reduce,steps=0,swapT;
+  function render(){
+    cards.forEach(function(c,k){
+      c.classList.toggle("is-active",k===i);
+      c.classList.toggle("is-prev",k===(i-1+n)%n);
+      c.classList.toggle("is-next",k===(i+1)%n);
+      if(k===i) c.removeAttribute("aria-hidden"); else c.setAttribute("aria-hidden","true");
+    });
+    var text=cards[i].getAttribute("data-cap");
+    if(reduce){ cap.textContent=text; return }
+    clearTimeout(swapT); cap.classList.add("is-swapping");
+    swapT=setTimeout(function(){ cap.textContent=text; cap.classList.remove("is-swapping") },220);
+  }
+  function go(d,byUser){
+    i=(i+d+n)%n; render();
+    if(byUser){ stopped=true; cap.setAttribute("aria-live","polite") }
+  }
+  landing.querySelectorAll(".stage-arrow").forEach(function(b){ b.addEventListener("click",function(){ go(Number(b.getAttribute("data-step")),true) }) });
+  cards.forEach(function(c){ c.addEventListener("click",function(){
+    if(c.classList.contains("is-prev")) go(-1,true); else if(c.classList.contains("is-next")) go(1,true);
+  }) });
+  stage.addEventListener("keydown",function(e){
+    if(e.key==="ArrowLeft"){ go(-1,true); e.preventDefault() } else if(e.key==="ArrowRight"){ go(1,true); e.preventDefault() }
+  });
+  stage.addEventListener("mouseenter",function(){ paused=true });
+  stage.addEventListener("mouseleave",function(){ paused=false });
+  stage.addEventListener("focusin",function(){ paused=true });
+  stage.addEventListener("focusout",function(e){ if(!stage.contains(e.relatedTarget)) paused=false });
+  if("IntersectionObserver" in window) new IntersectionObserver(function(es){ visible=es[0].isIntersecting },{threshold:.4}).observe(landing);
+  setInterval(function(){
+    if(stopped||paused||!visible||document.hidden||root.classList.contains("intro-on")) return;
+    go(1,false);
+    if(++steps>=n) stopped=true;
+  },5000);
 })();
 </script>
 </body>
