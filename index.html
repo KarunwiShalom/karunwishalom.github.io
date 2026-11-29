@@ -159,7 +159,11 @@ body:not(.t-home) .views{padding-top:var(--nav-h,64px)}
 .selected-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px}
 .selected-head h2{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(30px,3.8vw,44px);letter-spacing:var(--track-display);line-height:1.05;margin:0;color:var(--ink)}
 .selected-head a{text-decoration:none;color:var(--accent);display:inline-flex;align-items:center;min-height:44px}
-.selected-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.selected-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:1100px){.selected-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sel-photo{overflow:hidden}
+.sel-photo img[src*="/photos/sel-"]{object-position:center}
+.sel-photo img{display:block;width:calc(100% + 48px);height:auto;max-width:none;margin:-24px -24px 6px;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%}
 .sel-card{display:flex;flex-direction:column;gap:12px;height:100%;box-sizing:border-box;padding:24px 24px 28px;border:1px solid var(--faint);background:var(--paper);text-decoration:none;color:var(--ink);transition:border-color .2s ease}
 .sel-card:hover,.sel-card:focus-visible{border-color:var(--ink);color:var(--ink)}
 .sel-card h3{font-family:var(--display);font-weight:var(--w-head);font-size:22px;line-height:1.22;letter-spacing:var(--track-head);margin:0}
@@ -530,6 +534,28 @@ html.viewer-open{overflow:hidden}
 .talk .where{font-family:var(--display);font-size:16px;color:var(--muted);margin:0 0 12px}
 .talk p{margin:0;font-size:17px}
 .talk p.watch{margin-top:14px}
+.photo-open{display:block;width:100%;height:100%;cursor:zoom-in}
+.photo-open img{transition:transform .5s var(--ease)}
+.photo-open:hover img{transform:scale(1.02)}
+/* New event cards: a horizontal photo strip that opens its own set in the viewer */
+.talk-role{margin:0 0 8px;color:var(--accent)}
+.talk-feature{grid-template-columns:1fr;gap:22px}
+.talk-feature > div{max-width:68ch}
+.photo-strip{list-style:none;margin:0;padding:0 0 6px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.photo-strip li{flex:0 0 auto;scroll-snap-align:start}
+.photo-strip .strip-photo{width:auto;height:clamp(180px,26vw,300px);aspect-ratio:3/2;border-radius:0}
+.photo-strip li:first-child .strip-photo{height:clamp(200px,30vw,340px)}
+.photo-strip .strip-photo img{object-fit:cover}
+.photo-strip .is-portrait img{object-position:top}
+.strip-hint{margin-top:12px!important;font-size:15px!important;color:var(--muted)}
+/* NigeriaNOW!: deliberately lighter */
+.talk-light{grid-template-columns:minmax(0,.7fr) minmax(0,1fr);opacity:.92}
+.talk-light h3{font-size:19px}
+.photo-strip-small{overflow:visible}
+.photo-strip-small li{flex:1 1 0;min-width:0}
+.photo-strip.photo-strip-small li .strip-photo{width:100%;height:auto;aspect-ratio:4/3}
+@media (max-width:900px){.talk-light{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.photo-open img{transition:none}}
 .podcast{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;align-items:start}
 .podcast h3{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(28px,3.4vw,40px);line-height:1;margin:0 0 14px;color:var(--ink);letter-spacing:var(--track-display)}
 .podcast .count{font-family:var(--display);font-weight:var(--w-display);font-size:72px;line-height:1;color:var(--ink);margin:18px 0 0;letter-spacing:var(--track-display)}
@@ -589,11 +615,12 @@ html.viewer-open{overflow:hidden}
   .hero{padding:36px 20px 28px}
   .reports{grid-template-columns:1fr}
   .toolkit,.certs ul{grid-template-columns:1fr}
-  .selected-list{grid-template-columns:1fr}
+  .selected-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   #view-home > .hero{padding:56px 0 40px}
   .group + .group{margin-top:72px;padding-top:48px}
   .contrib li{grid-template-columns:1fr;gap:4px}
 }
+@media (max-width:600px){.selected-list{grid-template-columns:1fr}}
 @media (max-width:560px){
   .site-foot{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lede{font-size:18px}
@@ -848,9 +875,10 @@ html.viewer-open{overflow:hidden}
           <a class="label" href="#work">All work</a>
         </div>
         <ul class="selected-list">
-          <li><a class="sel-card" href="#work-research"><span class="label">A-02 · Research</span><h3>Nigeria Power Sector Intelligence Report, H1 2026</h3><p>Six DisCos improved in Q2, but Kano slid into the red zone.</p></a></li>
-          <li><a class="sel-card" href="#work-technical"><span class="label">A-03 · Technical work</span><h3>Financial inclusion survey dashboard for smallholder farmers</h3><p>EFInA, 2026</p></a></li>
-          <li><a class="sel-card" href="#work-speaking"><span class="label">A-04 · Speaking and media</span><h3>Connecting the Dots</h3><p>A Nextier podcast on Africa's energy future. 24 full episodes produced, video and audio.</p></a></li>
+          <li><a class="sel-card sel-photo" href="#work-speaking"><img src="files/events/nwec-roundtable-1.webp" alt="Shalom Karunwi at the podium, hosting Nigeria's Annual Wind Energy Roundtable 2026" loading="lazy" width="2000" height="1333"><span class="label">A-04 · Speaking and media</span><h3>Hosting Nigeria's Annual Wind Energy Roundtable 2026</h3></a></li>
+          <li><a class="sel-card sel-photo" href="#work-research"><img src="files/photos/sel-psi-h1-2026.webp" alt="Cover of the Nigeria Power Sector Intelligence Report, H1 2026" loading="lazy" width="960" height="720"><span class="label">A-02 · Research</span><h3>Nigeria Power Sector Intelligence Report, H1 2026</h3><p>Six DisCos improved in Q2, but Kano slid into the red zone.</p></a></li>
+          <li><a class="sel-card sel-photo" href="#work-technical"><img src="files/photos/sel-efina.webp" alt="Cover of the EFInA financial inclusion quantitative survey report" loading="lazy" width="960" height="720"><span class="label">A-03 · Technical work</span><h3>Financial inclusion survey dashboard for smallholder farmers</h3><p>EFInA, 2026</p></a></li>
+          <li><a class="sel-card sel-photo" href="#work-speaking"><img src="files/photos/sel-connecting-the-dots.webp" alt="Cover art for Connecting the Dots with Emeka Okpukpara, a Nextier Group podcast" loading="lazy" width="960" height="720"><span class="label">A-04 · Speaking and media</span><h3>Connecting the Dots</h3><p>A Nextier podcast on Africa's energy future. 24 full episodes produced, video and audio.</p></a></li>
         </ul>
       </section>
     </section>
@@ -1100,9 +1128,38 @@ html.viewer-open{overflow:hidden}
       </header>
       <div class="sheet-body">
         <ol class="talks" reversed>
+          <li class="talk talk-feature">
+            <ul class="photo-strip" aria-label="Photos from Nigeria's Annual Wind Energy Roundtable 2026">
+              <li><button class="slide-thumb strip-photo" type="button" data-gallery="nwec" data-full="files/events/nwec-roundtable-5.webp" data-caption="Hosting, in front of the Roundtable backdrop" data-deck="Nigeria's Annual Wind Energy Roundtable 2026"><img src="files/events/nwec-roundtable-5.webp" alt="Shalom Karunwi hosting Nigeria's Annual Wind Energy Roundtable 2026, in front of the event backdrop" loading="lazy"></button></li>
+              <li><button class="slide-thumb strip-photo" type="button" data-gallery="nwec" data-full="files/events/nwec-roundtable-1.webp" data-caption="At the podium" data-deck="Nigeria's Annual Wind Energy Roundtable 2026"><img src="files/events/nwec-roundtable-1.webp" alt="Shalom Karunwi at the podium, hosting Nigeria's Annual Wind Energy Roundtable 2026" loading="lazy"></button></li>
+              <li><button class="slide-thumb strip-photo" type="button" data-gallery="nwec" data-full="files/events/nwec-roundtable-2.webp" data-caption="At the podium" data-deck="Nigeria's Annual Wind Energy Roundtable 2026"><img src="files/events/nwec-roundtable-2.webp" alt="Shalom Karunwi speaking from the podium at Nigeria's Annual Wind Energy Roundtable 2026" loading="lazy"></button></li>
+              <li><button class="slide-thumb strip-photo" type="button" data-gallery="nwec" data-full="files/events/nwec-roundtable-3.webp" data-caption="Between sessions" data-deck="Nigeria's Annual Wind Energy Roundtable 2026"><img src="files/events/nwec-roundtable-3.webp" alt="Portrait of Shalom Karunwi between sessions at Nigeria's Annual Wind Energy Roundtable 2026" loading="lazy"></button></li>
+              <li><button class="slide-thumb strip-photo is-portrait" type="button" data-gallery="nwec" data-full="files/events/nwec-roundtable-4.webp" data-caption="Between sessions" data-deck="Nigeria's Annual Wind Energy Roundtable 2026"><img src="files/events/nwec-roundtable-4.webp" alt="Shalom Karunwi between sessions at Nigeria's Annual Wind Energy Roundtable 2026" loading="lazy"></button></li>
+              <li><button class="slide-thumb strip-photo" type="button" data-gallery="nwec" data-full="files/events/nwec-roundtable-6.webp" data-caption="Hosting the programme" data-deck="Nigeria's Annual Wind Energy Roundtable 2026"><img src="files/events/nwec-roundtable-6.webp" alt="Shalom Karunwi hosting the programme at Nigeria's Annual Wind Energy Roundtable 2026" loading="lazy"></button></li>
+            </ul>
+            <div>
+              <p class="talk-role label">Host</p>
+              <h3>Nigeria's Annual Wind Energy Roundtable 2026</h3>
+              <p class="where">Organised by the Nigerian Wind Energy Council (NWEC). Abuja, 26 November 2026.</p>
+              <p>A national platform that brings together renewable energy developers, regulators, utilities and development finance institutions to move wind and hybrid projects from resource assessment toward investment. I was invited to host and hosted the full programme.</p>
+              <p class="strip-hint">Tap or click any photo to see the full set.</p>
+            </div>
+          </li>
+          <li class="talk talk-light">
+            <ul class="photo-strip photo-strip-small" aria-label="Photos from NigeriaNOW!">
+              <li><button class="slide-thumb strip-photo" type="button" data-gallery="nigerianow" data-full="files/events/nigerianow-1.webp" data-caption="In conversation" data-deck="NigeriaNOW!"><img src="files/events/nigerianow-1.webp" alt="Shalom Karunwi in conversation at NigeriaNOW!, Transcorp Hilton, Abuja" loading="lazy"></button></li>
+              <li><button class="slide-thumb strip-photo" type="button" data-gallery="nigerianow" data-full="files/events/nigerianow-2.webp" data-caption="At the event" data-deck="NigeriaNOW!"><img src="files/events/nigerianow-2.webp" alt="Shalom Karunwi at NigeriaNOW!, Transcorp Hilton, Abuja" loading="lazy"></button></li>
+            </ul>
+            <div>
+              <p class="talk-role label">Delegate</p>
+              <h3>NigeriaNOW!</h3>
+              <p class="where">Organised by EnergyNet. Transcorp Hilton, Abuja, 19 to 20 November 2026.</p>
+              <p>Attended as a delegate on behalf of Nextier, the event's official advisory partner.</p>
+            </div>
+          </li>
           <li class="talk">
             <figure class="photo">
-              <img src="files/events/devfest-2026.jpg" alt="Shalom Karunwi presenting the digital and tradable services synthesis at Nextier DevFest 2026, Abuja" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <a class="photo-open" href="files/events/devfest-2026.jpg" data-modal-image data-title="Nextier Development Festival 2026" target="_blank" rel="noopener"><img src="files/events/devfest-2026.jpg" alt="Shalom Karunwi presenting the digital and tradable services synthesis at Nextier DevFest 2026, Abuja" loading="lazy" onerror="this.parentNode.classList.add('missing')"></a>
               <span class="ph">Photo to add: files/events/devfest-2026.jpg</span>
             </figure>
             <div>
@@ -1115,7 +1172,7 @@ html.viewer-open{overflow:hidden}
           </li>
           <li class="talk">
             <figure class="photo">
-              <img src="files/events/power-dialogue.jpg" alt="Shalom Karunwi on the panel at the 121st Power Dialogue, Abuja" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <a class="photo-open" href="files/events/power-dialogue.jpg" data-modal-image data-title="121st Power Dialogue" target="_blank" rel="noopener"><img src="files/events/power-dialogue.jpg" alt="Shalom Karunwi on the panel at the 121st Power Dialogue, Abuja" loading="lazy" onerror="this.parentNode.classList.add('missing')"></a>
               <span class="ph">Photo to add: files/events/power-dialogue.jpg</span>
             </figure>
             <div>
@@ -1128,7 +1185,7 @@ html.viewer-open{overflow:hidden}
           </li>
           <li class="talk">
             <figure class="photo">
-              <img src="files/events/niep-sip-workshop.jpg" alt="Shalom presenting at the NIEP-SIP stakeholder workshop" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <a class="photo-open" href="files/events/niep-sip-workshop.jpg" data-modal-image data-title="NIEP-SIP stakeholder workshop" target="_blank" rel="noopener"><img src="files/events/niep-sip-workshop.jpg" alt="Shalom presenting at the NIEP-SIP stakeholder workshop" loading="lazy" onerror="this.parentNode.classList.add('missing')"></a>
               <span class="ph">Photo to add: files/events/niep-sip-workshop.jpg</span>
             </figure>
             <div>
@@ -1140,7 +1197,7 @@ html.viewer-open{overflow:hidden}
           </li>
           <li class="talk">
             <figure class="photo">
-              <img src="files/events/nrgi-workshop.jpg" alt="Shalom in a working session at the NRGI validation workshop" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <a class="photo-open" href="files/events/nrgi-workshop.jpg" data-modal-image data-title="NRGI validation workshop" target="_blank" rel="noopener"><img src="files/events/nrgi-workshop.jpg" alt="Shalom in a working session at the NRGI validation workshop" loading="lazy" onerror="this.parentNode.classList.add('missing')"></a>
               <span class="ph">Photo to add: files/events/nrgi-workshop.jpg</span>
             </figure>
             <div>
@@ -1275,7 +1332,7 @@ html.viewer-open{overflow:hidden}
             <p>I trained as an architect, and I still read systems the way I read buildings: structure, constraint, and how people actually live inside them. That curiosity took me to data, and data took me to energy.</p>
           </div>
           <figure class="photo about-photo">
-            <img src="files/about.jpg" alt="Shalom Karunwi on a site visit, in discussion with an engineer" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+            <a class="photo-open" href="files/about.jpg" data-modal-image data-title="On a site visit" target="_blank" rel="noopener"><img src="files/about.jpg" alt="Shalom Karunwi on a site visit, in discussion with an engineer" loading="lazy" onerror="this.parentNode.classList.add('missing')"></a>
             <span class="ph">Photo to add: files/about.jpg</span>
           </figure>
         </div>
@@ -1301,7 +1358,7 @@ html.viewer-open{overflow:hidden}
           </div>
           <figure class="about-outside">
             <div class="photo art-fair">
-              <img src="files/events/abuja-art-fair.webp" alt="Shalom Karunwi at the Abuja Art Fair, standing in a gallery hung with paintings" width="1500" height="2000" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <a class="photo-open" href="files/events/abuja-art-fair.webp" data-modal-image data-title="At the Abuja Art Fair" target="_blank" rel="noopener"><img src="files/events/abuja-art-fair.webp" alt="Shalom Karunwi at the Abuja Art Fair, standing in a gallery hung with paintings" width="1500" height="2000" loading="lazy" onerror="this.parentNode.classList.add('missing')"></a>
               <span class="ph">Photo to add: files/events/abuja-art-fair.webp</span>
             </div>
             <figcaption>Outside work, I build things for the pleasure of building them. <span>At the Abuja Art Fair.</span></figcaption>
@@ -2279,23 +2336,25 @@ html.viewer-open{overflow:hidden}
 (function(){
   var dlg=document.getElementById("viewer"); if(!dlg||typeof dlg.showModal!=="function") return;
   var title=dlg.querySelector("#viewer-title"),body=dlg.querySelector(".viewer-body"),link=dlg.querySelector(".viewer-link"),x=dlg.querySelector(".viewer-x");
-  var thumbs=[].slice.call(document.querySelectorAll(".slide-thumb")),i=0,last=null;
+  var thumbs=[].slice.call(document.querySelectorAll(".slide-thumb")),i=0,last=null,list=thumbs;
   function render(){
-    var t=thumbs[i];
+    var t=list[i];
     title.textContent=t.getAttribute("data-deck");
     body.className="viewer-body is-image"; body.innerHTML="";
     var img=document.createElement("img"); img.src=t.getAttribute("data-full"); img.alt=t.getAttribute("data-caption");
-    var cap=document.createElement("p"); cap.className="cap"; cap.textContent=t.getAttribute("data-caption")+"  ("+(i+1)+" of "+thumbs.length+")";
+    var cap=document.createElement("p"); cap.className="cap"; cap.textContent=t.getAttribute("data-caption")+"  ("+(i+1)+" of "+list.length+")";
     var nav=document.createElement("div"); nav.className="viewer-nav";
     var pv=document.createElement("button"); pv.type="button"; pv.textContent="Previous"; pv.disabled=i===0; pv.onclick=function(){go(-1)};
-    var nx=document.createElement("button"); nx.type="button"; nx.textContent="Next"; nx.disabled=i===thumbs.length-1; nx.onclick=function(){go(1)};
+    var nx=document.createElement("button"); nx.type="button"; nx.textContent="Next"; nx.disabled=i===list.length-1; nx.onclick=function(){go(1)};
     nav.appendChild(pv); nav.appendChild(nx);
     body.appendChild(img); body.appendChild(cap); body.appendChild(nav);
     link.textContent="Open image"; link.href=t.getAttribute("data-full"); link.target="_blank"; link.rel="noopener"; link.removeAttribute("download");
   }
-  function go(d){var n=i+d; if(n<0||n>=thumbs.length) return; i=n; render()}
-  thumbs.forEach(function(t,k){t.addEventListener("click",function(){
-    i=k; last=t; render();
+  function go(d){var n=i+d; if(n<0||n>=list.length) return; i=n; render()}
+  thumbs.forEach(function(t){t.addEventListener("click",function(){
+    var g=t.getAttribute("data-gallery");
+    list=thumbs.filter(function(x){ return x.getAttribute("data-gallery")===g });
+    i=list.indexOf(t); last=t; render();
     document.documentElement.classList.add("viewer-open"); dlg.showModal(); x.focus();
   })});
   dlg.addEventListener("keydown",function(e){
