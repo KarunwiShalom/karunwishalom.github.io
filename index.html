@@ -591,8 +591,14 @@ html.viewer-open{overflow:hidden}
 /* A-05 About */
 .about{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px;align-items:start}
 .about-lead p{margin:0 0 18px;max-width:54ch}
-.about .intro{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(25px,2.9vw,36px);line-height:1.28;letter-spacing:-.02em;color:var(--ink);margin:0 0 24px;max-width:28ch}
+.about .lead-line{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(25px,2.9vw,36px);line-height:1.28;letter-spacing:-.02em;color:var(--ink);margin:0 0 24px;max-width:28ch}
 .about-photo{aspect-ratio:4/5;margin:0}
+@media (min-width:901px){
+  /* desktop: the photo takes the height of the text beside it, so the two finish level */
+  .about{align-items:stretch}
+  .about-photo{aspect-ratio:auto;height:100%;min-height:380px}
+  .about-photo img{position:absolute;inset:0;object-position:50% 35%}
+}
 .about-sub{margin:0 0 18px}
 .focus-areas{margin-top:80px}
 .focus-intro{font-size:19px;line-height:1.55;max-width:56ch;margin:0 0 28px}
@@ -1347,7 +1353,7 @@ html.viewer-open{overflow:hidden}
       <div class="sheet-body">
         <div class="about">
           <div class="about-lead">
-            <p class="intro">Currently embedded in Nigeria's energy sector, I work across research, data, policy, and communication, turning complex systems into actionable insights and ideas into meaningful work.</p>
+            <p class="lead-line">Currently embedded in Nigeria's energy sector, I work across research, data, policy, and communication, turning complex systems into actionable insights and ideas into meaningful work.</p>
             <p>I trained as an architect, and I still read systems the way I read buildings: structure, constraint, and how people actually live inside them. That curiosity took me to data, and data took me to energy.</p>
           </div>
           <figure class="photo about-photo">
