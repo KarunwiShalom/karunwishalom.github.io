@@ -57,8 +57,11 @@
   --hero-scrim:rgb(29 28 30 / .32);  /* darkens the blurred plaza behind the text */
   --card:min(64cqw,33svh); --card-radius:14px;  /* speaking-photo stack on the landing */
   --gutter:clamp(18px,4vw,40px); --fs-nav:12px;
+  --page-x:max(var(--gutter),calc((100% - 1200px) / 2 + var(--gutter)));  /* side padding that keeps content to 1200px */
   --sheet-radius:22px; --grid-opacity:.4;
   /* Motion */
+  --energy-opacity:.85; --glow-mid:var(--concrete-mid); --glow-end:var(--slate);  /* energy glow behind Work, About, Contact */
+  --pulse-time:4.2s;        /* energy pulse along the dividers: one run plus a pause */
   --ease:cubic-bezier(.2,.7,.2,1); --reveal-rise:16px; --reveal-time:.45s; --dim:.55;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -73,6 +76,7 @@
     --panel:#343235;
     --frame:var(--concrete-light);
     --hero-bg:#343235;
+    --energy-opacity:.9; --glow-mid:var(--concrete-light); --glow-end:#ECEBE6;
   }
 }
 body{
@@ -89,7 +93,7 @@ img,iframe,svg{max-width:100%}
 /* Views: Home, Work, About and Contact. One shows at a time (hash routing). */
 /* Small labels: sheet numbers, coordinates, nav */
 .sheet-no,.label{font-family:var(--display);font-weight:var(--w-label);font-size:var(--fs-label);letter-spacing:var(--track-label);text-transform:uppercase;line-height:1.4;color:var(--muted)}
-.views{max-width:1200px;margin:0 auto;padding:0 var(--gutter) 80px}
+.views{display:block;padding:0 var(--page-x) 80px;background:var(--paper)}
 body:not(.t-home) .views{padding-top:calc(var(--nav-h,64px) + 44px)}
 .view[hidden]{display:none}
 .view-head{padding:0 0 40px;margin:0 0 56px;border-bottom:1px solid var(--faint)}
@@ -114,12 +118,12 @@ body:not(.t-home) .views{padding-top:calc(var(--nav-h,64px) + 44px)}
 .selected-head h2{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(30px,3.8vw,44px);letter-spacing:var(--track-display);line-height:1.05;margin:0;color:var(--ink)}
 .selected-head a{text-decoration:none;color:var(--accent);display:inline-flex;align-items:center;min-height:44px}
 .selected-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.sel-card{display:flex;flex-direction:column;gap:12px;height:100%;box-sizing:border-box;padding:24px 24px 28px;border:1px solid var(--faint);text-decoration:none;color:var(--ink);transition:border-color .2s ease}
+.sel-card{display:flex;flex-direction:column;gap:12px;height:100%;box-sizing:border-box;padding:24px 24px 28px;border:1px solid var(--faint);background:var(--paper);text-decoration:none;color:var(--ink);transition:border-color .2s ease}
 .sel-card:hover,.sel-card:focus-visible{border-color:var(--ink);color:var(--ink)}
 .sel-card h3{font-family:var(--display);font-weight:var(--w-head);font-size:22px;line-height:1.22;letter-spacing:var(--track-head);margin:0}
 .sel-card p{margin:0;color:var(--muted)}
 /* Footer */
-.site-foot{max-width:1200px;margin:0 auto;padding:28px var(--gutter) calc(env(safe-area-inset-bottom,0px) + 40px);box-sizing:border-box;
+.site-foot{position:relative;z-index:1;background:var(--paper);padding:28px var(--page-x) calc(env(safe-area-inset-bottom,0px) + 40px);box-sizing:border-box;
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;border-top:1px solid var(--faint);font-size:16px;line-height:1.4;color:var(--ink)}
 .site-foot .label{display:block;margin-bottom:6px}
 .site-foot a{text-decoration:none}
@@ -199,6 +203,48 @@ body:not(.t-home) .landing{display:none}
   .landing h1{font-size:6.6cqw;line-height:.92}
   .landing-tag{font-size:19px;max-width:30ch;margin-top:22px}
   .stage-controls{margin-top:30px}
+}
+/* Hero to content: on Home the landing stays put and a light sheet with rounded top corners slides up over it */
+body{timeline-scope:--sheet}
+body.t-home .landing{position:sticky;top:0}
+body.t-home .views{position:relative;z-index:1;margin-top:calc(var(--sheet-radius) * -1);border-radius:var(--sheet-radius) var(--sheet-radius) 0 0;
+  box-shadow:0 -1px 0 rgb(29 28 30 / .08),0 -20px 44px rgb(29 28 30 / .22)}
+.sheet-edge{height:1px;margin-bottom:-1px}
+/* Energy glow (Work, About, Contact) */
+.energy{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:var(--energy-opacity)}
+body.t-home .energy,.intro-on .energy{display:none}
+body:not(.t-home) .views{position:relative;z-index:1;background:transparent}
+body:not(.t-home) .site-foot{background:transparent}
+.ribbon{position:absolute;left:-30%;width:160%;height:62vh;opacity:0;will-change:transform,opacity;
+  animation:sweep var(--dur) cubic-bezier(.45,.05,.35,1) var(--delay) infinite}
+.ribbon svg{display:block;width:100%;height:100%;overflow:visible}
+.ribbon use{fill:none;stroke:url(#eg)}
+.ribbon .strands use{stroke-width:1.6}
+.ribbon .glow{filter:url(#eglow)}
+.ribbon .glow use{stroke-width:22;opacity:.7}
+@media (max-width:768px){.energy{opacity:calc(var(--energy-opacity) * .6)}}  /* narrower text columns: keep the glow quieter behind paragraphs */
+.r1{top:4vh;--dur:19s;--delay:0s}
+.r2{top:34vh;--dur:23s;--delay:-9s}
+.r3{top:58vh;--dur:21s;--delay:-15s}
+@keyframes sweep{0%{transform:translate3d(-26%,0,0) scaleY(.92);opacity:0}18%,78%{opacity:1}100%{transform:translate3d(26%,0,0) scaleY(1.06);opacity:0}}
+.eg-a{stop-color:var(--slate)}
+.eg-b{stop-color:var(--glow-mid)}
+.eg-c{stop-color:var(--glow-end)}
+@media (prefers-reduced-motion:reduce){
+  .ribbon{animation:none;opacity:0}
+  .r1{opacity:.7;transform:none}
+}
+@supports (animation-timeline:view()){
+  body.t-home .views{view-timeline:--sheet block}
+  body.t-home .landing-centre,body.t-home .landing-foot{animation:heroRecede linear both;animation-timeline:--sheet;animation-range:entry 0% entry 75%}
+}
+@keyframes heroRecede{to{opacity:.15;transform:translateY(-36px)}}
+/* Switching views: a short fade */
+.view{animation:viewIn .35s var(--ease)}
+@keyframes viewIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  body.t-home .landing{position:relative}
+  body.t-home .landing-centre,body.t-home .landing-foot,.view{animation:none}
 }
 /* Intro states. html.intro-on: video playing, interface hidden, scroll locked. html.intro-reveal: interface fades in, staggered. */
 .fade{transition:opacity .9s var(--ease)}
@@ -282,7 +328,7 @@ body.t-home .site-nav:not(.is-solid) .nav-links a[aria-current]{color:inherit}
 
 /* A-02 Research */
 .reports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
-.report{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:26px 28px 24px;display:flex;flex-direction:column}
+.report{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:26px 28px 24px;display:flex;flex-direction:column;background:var(--paper)}
 .report.lead{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
 .report h3{font-family:var(--display);font-weight:var(--w-head);font-size:23px;line-height:1.2;margin:0 0 6px;color:var(--ink);letter-spacing:var(--track-head)}
 .report .meta{font-family:var(--display);font-size:16px;color:var(--muted);margin:0 0 14px}
@@ -318,6 +364,9 @@ body.t-home .site-nav:not(.is-solid) .nav-links a[aria-current]{color:inherit}
 .figure{border:1px solid var(--ink);padding:22px;background:var(--panel)}
 /* Wide dashboard screenshot: full width on desktop; on phones it keeps its height and scrolls sideways */
 .project > *{min-width:0}
+/* Screenshots and figures sit at the top of their column instead of stretching to the text's height */
+.project > .embed,.project > .figure,.project > .proj-media{align-self:start}
+.proj-media{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .shot-scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;background:var(--paper)}
 .shot-scroll img{display:block;width:100%;height:auto}
 .shot .hint-m{display:none}
@@ -339,7 +388,21 @@ body.t-home .site-nav:not(.is-solid) .nav-links a[aria-current]{color:inherit}
 .gp-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .gp:first-child{grid-column:span 2}
 @media (max-width:900px){.gp-list{grid-template-columns:1fr}.gp:first-child{grid-column:auto}}
-.gp{border:1px solid var(--ink);background:var(--panel);padding:18px 18px 16px;display:flex;flex-direction:column}
+.gp{position:relative;border:1px solid var(--ink);background:var(--panel);padding:18px 18px 16px;display:flex;flex-direction:column;overflow:hidden;cursor:pointer;min-height:260px;box-sizing:border-box}
+/* Guided cards: the screenshot lies over two-thirds of the card like a sticker peeled back from the top-left corner and stopped.
+   Hover or keyboard focus peels it away; the whole card opens the write-up. */
+.gp{--fold:82%;--flap:50%}
+.gp-peel{position:absolute;inset:0;z-index:2;pointer-events:none;transform-origin:100% 100%;
+  filter:drop-shadow(-3px -3px 7px rgb(29 28 30 / .28));transition:transform .6s var(--ease),opacity .45s ease}
+.gp-peel img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center top;
+  clip-path:polygon(var(--fold) 0,100% 0,100% 100%,0 100%,0 var(--fold))}
+.gp-flap{position:absolute;inset:0;clip-path:polygon(var(--fold) 0,0 var(--fold),var(--flap) var(--flap));
+  background:linear-gradient(135deg,var(--paper) 35%,var(--concrete-pale) 72%,var(--concrete-light))}
+.gp:hover .gp-peel,.gp:focus-within .gp-peel{transform:translate(55%,55%) rotate(9deg);opacity:0}
+.gp a::after{content:"";position:absolute;inset:0;z-index:3}
+.gp:has(a:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+.gp a:focus-visible{outline:none}
+@media (prefers-reduced-motion:reduce){.gp-peel{transition:none}}
 .gp h4{font-weight:var(--w-head);font-size:18px;letter-spacing:var(--track-head);color:var(--ink);margin:0 0 2px}
 .gp .tools{font-size:14px;color:var(--muted);margin:0 0 10px}
 .gp p{font-size:var(--fs-body);line-height:1.6;margin:0 0 10px}
@@ -433,13 +496,29 @@ html.viewer-open{overflow:hidden}
 .ratio iframe{position:absolute;inset:0;height:100%}
 
 /* A-05 About */
-.about{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px}
-.about p{margin:0 0 16px;max-width:62ch}
-.about .intro{font-size:20px;line-height:1.55;font-weight:500}
-.about .photo{aspect-ratio:4/5;margin-bottom:24px}
-.about .photo.art-fair{margin:32px 0 0}
-.about .photo.art-fair img{object-position:50% 62%}
-.photo-cap{margin:8px 0 0;font-size:15px;color:var(--muted)}
+.about{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px;align-items:start}
+.about-lead p{margin:0 0 18px;max-width:54ch}
+.about .intro{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(25px,2.9vw,36px);line-height:1.28;letter-spacing:-.02em;color:var(--ink);margin:0 0 24px;max-width:28ch}
+.about-photo{aspect-ratio:4/5;margin:0}
+.about-sub{margin:0 0 18px}
+.focus-areas{margin-top:80px}
+.focus-intro{font-size:19px;line-height:1.55;max-width:56ch;margin:0 0 28px}
+.focus-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.focus-items li{border:1px solid var(--faint);background:var(--paper);padding:22px 22px 24px}
+.focus-items h3{font-family:var(--display);font-weight:var(--w-head);font-size:21px;line-height:1.25;letter-spacing:var(--track-head);color:var(--ink);margin:0 0 10px}
+.focus-items p{margin:0}
+.about-path{margin-top:80px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;align-items:start}
+.about-outside{margin:0}
+.about-outside .photo{aspect-ratio:4/5}
+.about-outside .photo img{object-position:50% 62%}
+.about-outside figcaption{margin-top:14px;font-size:17px;line-height:1.5;color:var(--ink);font-family:var(--body)}
+.about-outside figcaption span{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+@media (max-width:900px){
+  .about,.about-path,.focus-items{grid-template-columns:1fr}
+  .about{gap:32px}
+  .focus-areas,.about-path{margin-top:56px}
+  .about-outside .photo{aspect-ratio:1/1}
+}
 .path{list-style:none;margin:0;padding:0;position:relative}
 .path::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:1px;background:var(--ink)}
 .path li{position:relative;padding:0 0 20px 32px}
@@ -450,7 +529,7 @@ html.viewer-open{overflow:hidden}
 .certs{margin-top:28px;padding-top:22px;border-top:1px solid var(--ink)}
 .certs h3{font-family:var(--display);font-weight:var(--w-head);font-size:20px;margin:0 0 12px;color:var(--ink);letter-spacing:var(--track-head)}
 .certs ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.certs li{border:1px solid var(--ink);padding:14px 16px;font-family:var(--display);font-size:17px;line-height:1.35}
+.certs li{border:1px solid var(--ink);background:var(--paper);padding:14px 16px;font-family:var(--display);font-size:17px;line-height:1.35}
 .certs li span{display:block;color:var(--muted);font-size:15px;margin-top:4px}
 
 /* A-06 Contact */
@@ -490,6 +569,13 @@ html.viewer-open{overflow:hidden}
 /* Dimension divider between the main blocks of a sheet. The SVG is loaded inline by the script so its strokes stay 1px at any width. */
 .divider{height:30px;margin:36px 0 30px;color:var(--muted)}
 .divider svg{display:block;width:100%;height:100%;overflow:visible}
+/* Energy pulse: a short slate glow runs left to right along each dimension line */
+.divider{position:relative;overflow:hidden}
+.divider::after{content:"";position:absolute;left:0;top:50%;width:18%;height:2px;margin-top:-1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--accent) 70%,var(--paper) 92%,transparent);
+  transform:translateX(-100%);animation:pulse var(--pulse-time) cubic-bezier(.5,0,.3,1) infinite}
+@keyframes pulse{0%{transform:translateX(-100%)}70%,100%{transform:translateX(560%)}}
+@media (prefers-reduced-motion:reduce){.divider::after{display:none}}
 .divider.missing{background:
   linear-gradient(to top right,transparent calc(50% - .6px),var(--muted) calc(50% - .6px),var(--muted) calc(50% + .6px),transparent calc(50% + .6px)),
   linear-gradient(to bottom right,transparent calc(50% - .6px),var(--muted) calc(50% - .6px),var(--muted) calc(50% + .6px),transparent calc(50% + .6px)),var(--panel)}
@@ -531,8 +617,8 @@ html.viewer-open{overflow:hidden}
         <ul class="nav-sub" aria-label="Work sections">
           <li><a href="#work-research"><span class="nav-no">A-02</span>Research</a></li>
           <li><a href="#work-technical"><span class="nav-no">A-03</span>Technical work</a></li>
-          <li><a href="#work-presentations"><span class="nav-no">A-04</span>Presentations</a></li>
-          <li><a href="#work-speaking"><span class="nav-no">A-05</span>Speaking and media</a></li>
+          <li><a href="#work-speaking"><span class="nav-no">A-04</span>Speaking and media</a></li>
+          <li><a href="#work-presentations"><span class="nav-no">A-05</span>Presentations</a></li>
         </ul>
       </li>
       <li><a href="#about" data-nav="about">About</a></li>
@@ -551,8 +637,8 @@ html.viewer-open{overflow:hidden}
       <ul class="menu-sub" id="menu-work" hidden>
         <li><a href="#work-research"><span class="nav-no">A-02</span>Research</a></li>
         <li><a href="#work-technical"><span class="nav-no">A-03</span>Technical work</a></li>
-        <li><a href="#work-presentations"><span class="nav-no">A-04</span>Presentations</a></li>
-        <li><a href="#work-speaking"><span class="nav-no">A-05</span>Speaking and media</a></li>
+        <li><a href="#work-speaking"><span class="nav-no">A-04</span>Speaking and media</a></li>
+        <li><a href="#work-presentations"><span class="nav-no">A-05</span>Presentations</a></li>
       </ul>
     </li>
     <li><a class="menu-big" href="#about" data-nav="about">About</a></li>
@@ -652,7 +738,24 @@ html.viewer-open{overflow:hidden}
 })();
 </script>
 
+
+<!-- Energy glow: slow ribbons of light that sweep left to right behind Work, About and Contact. Drawn once; only position and opacity animate. -->
+<div class="energy" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="eg" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" class="eg-a" stop-opacity="0"/><stop offset=".22" class="eg-a"/><stop offset=".5" class="eg-b"/><stop offset=".78" class="eg-c"/><stop offset="1" class="eg-c" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="eglow" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+      <path id="estrand" d="M0 330 C 260 330, 430 110, 780 170 S 1230 430, 1600 200" vector-effect="non-scaling-stroke"/>
+    </defs>
+  </svg>
+  <div class="ribbon r1"><svg viewBox="0 0 1600 500" preserveAspectRatio="none"><g class="glow"><use href="#estrand"/><use href="#estrand" transform="translate(0 30)"/></g><g class="strands"><use href="#estrand"/><use href="#estrand" transform="translate(0 7) rotate(.3)"/><use href="#estrand" transform="translate(0 15) rotate(.6)"/><use href="#estrand" transform="translate(0 24) rotate(.9)"/><use href="#estrand" transform="translate(0 34) rotate(1.2)"/><use href="#estrand" transform="translate(0 46) rotate(1.5)"/></g></svg></div>
+  <div class="ribbon r2"><svg viewBox="0 0 1600 500" preserveAspectRatio="none"><g transform="translate(0 500) scale(1 -1)"><g class="glow"><use href="#estrand"/></g><g class="strands"><use href="#estrand"/><use href="#estrand" transform="translate(0 9) rotate(-.4)"/><use href="#estrand" transform="translate(0 19) rotate(-.8)"/><use href="#estrand" transform="translate(0 31) rotate(-1.2)"/></g></g></svg></div>
+  <div class="ribbon r3"><svg viewBox="0 0 1600 500" preserveAspectRatio="none"><g class="glow"><use href="#estrand" transform="translate(0 -40)"/></g><g class="strands"><use href="#estrand" transform="translate(0 -40)"/><use href="#estrand" transform="translate(0 -31) rotate(.5)"/><use href="#estrand" transform="translate(0 -20) rotate(1)"/></g></svg></div>
+</div>
 <main class="views" id="main">
+  <div class="sheet-edge" aria-hidden="true"></div>
 
     <!-- Home (A-01) -->
     <section class="view" id="view-home" data-view="home" aria-labelledby="home-h">
@@ -706,7 +809,7 @@ html.viewer-open{overflow:hidden}
         <ul class="selected-list">
           <li><a class="sel-card" href="#work-research"><span class="label">A-02 · Research</span><h3>Nigeria Power Sector Intelligence Report, H1 2026</h3><p>Six DisCos improved in Q2, but Kano slid into the red zone.</p></a></li>
           <li><a class="sel-card" href="#work-technical"><span class="label">A-03 · Technical work</span><h3>Financial inclusion survey dashboard for smallholder farmers</h3><p>EFInA, 2026</p></a></li>
-          <li><a class="sel-card" href="#work-speaking"><span class="label">A-05 · Speaking and media</span><h3>Connecting the Dots</h3><p>A Nextier podcast on Africa's energy future. 24 full episodes produced, video and audio.</p></a></li>
+          <li><a class="sel-card" href="#work-speaking"><span class="label">A-04 · Speaking and media</span><h3>Connecting the Dots</h3><p>A Nextier podcast on Africa's energy future. 24 full episodes produced, video and audio.</p></a></li>
         </ul>
       </section>
     </section>
@@ -719,8 +822,8 @@ html.viewer-open{overflow:hidden}
         <ul class="view-index" aria-label="Work sections">
           <li><a href="#work-research"><span class="nav-no">A-02</span>Research</a></li>
           <li><a href="#work-technical"><span class="nav-no">A-03</span>Technical work</a></li>
-          <li><a href="#work-presentations"><span class="nav-no">A-04</span>Presentations</a></li>
-          <li><a href="#work-speaking"><span class="nav-no">A-05</span>Speaking and media</a></li>
+          <li><a href="#work-speaking"><span class="nav-no">A-04</span>Speaking and media</a></li>
+          <li><a href="#work-presentations"><span class="nav-no">A-05</span>Presentations</a></li>
         </ul>
       </header>
 
@@ -736,7 +839,7 @@ html.viewer-open{overflow:hidden}
           <article class="report lead">
             <div>
               <h3>Nigeria Power Sector Intelligence Report, H1 2026</h3>
-              <p class="meta">Nextier Power, November 2026. Charts and data visualisation: Shalom Karunwi.</p>
+              <p class="meta">Nextier Power, November 2026.</p>
               <p>The second edition of the Nextier Nigeria Power Sector Market Index (N-PSMI) report, covering the first two quarters of 2026. It is organised by theme: who is paying for the grid, how much power actually arrived, what customers experienced, who sets the rules, the index itself, and what to watch in the second half.</p>
               <p class="finding">Six DisCos improved in Q2, but Kano slid into the red zone.</p>
               <a class="go" href="https://thenextier.com/wp-content/uploads/2026/11/18112026_Nigeria-Power-Sector-Intelligence-Report-H1-2026_Power.pdf" target="_blank" rel="noopener">Read the report</a>
@@ -830,6 +933,13 @@ html.viewer-open{overflow:hidden}
             <p>Delivered as a nine-page Power BI dashboard with a full data dictionary.</p>
             <ul class="stack"><li>PostgreSQL</li><li>PostHog</li><li>Power BI</li><li>Attribution modelling</li></ul>
           </div>
+          <div class="proj-media">
+          <div class="embed shot">
+            <div class="shot-scroll" tabindex="0" role="region" aria-label="Attribution dashboard screenshot. Scroll sideways to see all of it.">
+              <img src="files/graphics/hibarr-funnel.webp" alt="The funnel page of the Power BI attribution dashboard, with key funnel stages, touches before consultation and conversion status. Client figures are blurred." width="1364" height="768" loading="lazy">
+            </div>
+            <div class="embed-cap"><span class="hint-m">Scroll sideways to see all of it</span><span class="hint-d">Funnel page, client figures blurred</span><a href="files/graphics/hibarr-funnel.webp" data-modal-image data-title="Marketing attribution dashboard" target="_blank" rel="noopener">Open larger</a></div>
+          </div>
           <div class="figure" aria-hidden="true">
             <svg viewBox="0 0 420 220">
               <g fill="none" stroke="var(--ink)" stroke-width="1.2">
@@ -842,6 +952,7 @@ html.viewer-open{overflow:hidden}
               <text x="172" y="106">Identity bridge</text><text x="172" y="124">(JSONB)</text>
               <text x="330" y="106">Attribution</text><text x="330" y="124">models</text>
             </svg>
+          </div>
           </div>
         </article>
         <article class="project">
@@ -864,17 +975,14 @@ html.viewer-open{overflow:hidden}
             <figure class="photo cover"><img src="files/graphics/cover-payments.png" alt="" width="1280" height="800" loading="lazy" onerror="this.parentNode.classList.add('missing')"><span class="ph">Drawing to add: files/graphics/cover-payments.png</span></figure>
             <h3>Instant payments survey dashboard</h3>
             <p class="meta">AfricaNenda Foundation, with the World Bank and UNECA, 2026</p>
-            <p>A dashboard for 2,279 respondents across 18 African countries, letting analysts cut results by gender, age, income, economic role and country. Multi-select survey answers were unpivoted into more than 15 related tables. A second wave followed.</p>
+            <p>A dashboard for 2,072 respondents across 18 African countries, letting analysts cut results by gender, age, income, economic role and country. Multi-select survey answers were unpivoted into more than 15 related tables. A second wave followed.</p>
             <ul class="stack"><li>Excel Power Pivot</li><li>Power Query</li><li>Data modelling</li></ul>
           </div>
-          <div class="figure" aria-hidden="true">
-            <svg viewBox="0 0 420 200">
-              <path d="M10 180 H410" stroke="var(--ink)" stroke-width="1.2"/>
-              <g fill="var(--ink)"><rect x="20" y="70" width="18" height="110"/><rect x="42" y="100" width="18" height="80"/><rect x="64" y="50" width="18" height="130"/><rect x="86" y="120" width="18" height="60"/><rect x="108" y="90" width="18" height="90"/><rect x="130" y="60" width="18" height="120"/><rect x="152" y="110" width="18" height="70"/><rect x="174" y="80" width="18" height="100"/><rect x="196" y="40" width="18" height="140"/></g>
-              <rect x="218" y="30" width="18" height="150" fill="var(--ink)"/>
-              <g fill="var(--muted)"><rect x="240" y="95" width="18" height="85"/><rect x="262" y="125" width="18" height="55"/><rect x="284" y="75" width="18" height="105"/><rect x="306" y="105" width="18" height="75"/><rect x="328" y="65" width="18" height="115"/><rect x="350" y="135" width="18" height="45"/><rect x="372" y="85" width="18" height="95"/></g>
-              <text x="20" y="22">18 countries, 2,279 respondents</text>
-            </svg>
+          <div class="embed shot">
+            <div class="shot-scroll" tabindex="0" role="region" aria-label="Payments dashboard screenshot. Scroll sideways to see all of it.">
+              <img src="files/graphics/siips-dashboard.webp" alt="The Excel survey dashboard for the instant payments study: filters for gender, residence, economic role, age, income, business revenue and country, above the screener and user profile tables." width="1943" height="886" loading="lazy">
+            </div>
+            <div class="embed-cap"><span class="hint-m">Scroll sideways to see all of it</span><span class="hint-d">Wave 1 dashboard, as delivered</span><a href="files/graphics/siips-dashboard.webp" data-modal-image data-title="Instant payments survey dashboard" target="_blank" rel="noopener">Open larger</a></div>
           </div>
         </article>
         <div class="divider" aria-hidden="true"></div>
@@ -885,30 +993,35 @@ html.viewer-open{overflow:hidden}
           </div>
           <ul class="gp-list">
             <li class="gp">
+              <div class="gp-peel" aria-hidden="true"><img src="files/guided/thumbs/gold-in-qatar.webp" alt="" loading="lazy"><span class="gp-flap"></span></div>
               <h4>Gold in Qatar</h4>
               <p class="tools">Python, BeautifulSoup, Poisson model, 2022</p>
               <p>Scraped every World Cup match from 1930 to 2018 and simulated the 2022 tournament. The model picked Brazil, with France second and Argentina third. Argentina won it, which I was happy to be wrong about. Gold in North America is its grown-up successor.</p>
               <a href="files/guided/gold-in-qatar.pdf" data-modal="wu-gold-in-qatar">Read the write-up</a>
             </li>
             <li class="gp">
+              <div class="gp-peel" aria-hidden="true"><img src="files/guided/thumbs/alfredos-pizzeria.webp" alt="" loading="lazy"><span class="gp-flap"></span></div>
               <h4>Alfredo's Pizzeria</h4>
               <p class="tools">PostgreSQL, Power BI</p>
               <p>Normalised a delivery business's orders, inventory and staff data into a relational schema, then built dashboards for sales, stock and wages. Mozzarella made up almost a quarter of ingredient cost, and the most expensive pizza to make earned just $40 in the period.</p>
               <a href="files/guided/alfredos-pizzeria.pdf" data-modal="wu-alfredos-pizzeria">Read the write-up</a>
             </li>
             <li class="gp">
+              <div class="gp-peel" aria-hidden="true"><img src="files/guided/thumbs/atliq-attendance.webp" alt="" loading="lazy"><span class="gp-flap"></span></div>
               <h4>AtliQ Technologies</h4>
               <p class="tools">Excel, Power Query</p>
               <p>An HR attendance dashboard that cleans and absorbs each new month automatically through a custom Power Query function. Tuesdays in June averaged 96% attendance, the best day for company-wide events.</p>
               <a href="files/guided/atliq-attendance.pdf" data-modal="wu-atliq-attendance">Read the write-up</a>
             </li>
             <li class="gp">
+              <div class="gp-peel" aria-hidden="true"><img src="files/guided/thumbs/big-love-coffee.webp" alt="" loading="lazy"><span class="gp-flap"></span></div>
               <h4>Big Love Coffee</h4>
               <p class="tools">Excel: XLOOKUP, INDEX MATCH, pivot tables</p>
               <p>Four years of wholesale coffee sales across three countries in one interactive dashboard. The 2.5kg bag led sales, and four of the top five customers had no loyalty card.</p>
               <a href="files/guided/big-love-coffee.pdf" data-modal="wu-big-love-coffee">Read the write-up</a>
             </li>
             <li class="gp">
+              <div class="gp-peel" aria-hidden="true"><img src="files/guided/thumbs/ivy-plant-inc.webp" alt="" loading="lazy"><span class="gp-flap"></span></div>
               <h4>Ivy Plant Inc.</h4>
               <p class="tools">Power BI, DAX, Power Query</p>
               <p>Year-to-date against prior-year sales for a global plant seller, built on a DAX date table, with a profitability matrix that sorts accounts by sales and gross margin.</p>
@@ -925,10 +1038,85 @@ html.viewer-open{overflow:hidden}
       </div>
     </section>
 
-    <!-- A-04 Presentations -->
-    <section class="group" id="work-presentations" aria-labelledby="slides-h">
+    <!-- A-04 Speaking and media (was A-05) -->
+    <section class="group" id="work-speaking" aria-labelledby="speaking-h">
       <header class="sheet-head">
         <span class="sheet-no">A-04</span>
+        <h2 id="speaking-h" tabindex="-1">Speaking and media</h2>
+        <p>Panels, workshops and the podcast I produce</p>
+      </header>
+      <div class="sheet-body">
+        <ol class="talks" reversed>
+          <li class="talk">
+            <figure class="photo">
+              <img src="files/events/devfest-2026.jpg" alt="Shalom Karunwi presenting the digital and tradable services synthesis at Nextier DevFest 2026, Abuja" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <span class="ph">Photo to add: files/events/devfest-2026.jpg</span>
+            </figure>
+            <div>
+              <time datetime="2026-10-13">13 October 2026</time>
+              <h3>The System Problem: Digital and Tradable Services</h3>
+              <p class="where">Nextier Development Festival 2026, Abuja</p>
+              <p>Wrote the briefing note, brought together the panel of operators, investors and policymakers, covered the session and presented its synthesis to the festival. The room overturned the brief's own framing: national positioning and trust, not capital, came out as the first constraint to unlock, with capital ranked near last.</p>
+              <!-- <p class="watch"><a href="https://youtu.be/VIDEO_ID?t=SECONDS" data-modal-frame="https://www.youtube.com/embed/VIDEO_ID?start=SECONDS" data-title="Nextier DevFest 2026 synthesis" target="_blank" rel="noopener">Watch the synthesis, from MM:SS</a></p> -->
+            </div>
+          </li>
+          <li class="talk">
+            <figure class="photo">
+              <img src="files/events/power-dialogue.jpg" alt="Shalom Karunwi on the panel at the 121st Power Dialogue, Abuja" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <span class="ph">Photo to add: files/events/power-dialogue.jpg</span>
+            </figure>
+            <div>
+              <time datetime="2026-09-30">30 September 2026</time>
+              <h3>Powering the Next Generation: Youth, Innovation and Nigeria's Energy Transition</h3>
+              <p class="where">121st Power Dialogue, The Electricity Hub, Abuja</p>
+              <p>Panellist alongside speakers from UNDP Nigeria, Genesis Energy Group and Niveo Technology, on jobs, skills, financing and youth participation in the transition.</p>
+              <p class="watch"><a href="https://youtu.be/d8ZMHwVDSu4?t=974" data-modal-frame="https://www.youtube.com/embed/d8ZMHwVDSu4?start=974" data-title="121st Power Dialogue" target="_blank" rel="noopener">Watch my part of the session, from 16:14</a></p>
+            </div>
+          </li>
+          <li class="talk">
+            <figure class="photo">
+              <img src="files/events/niep-sip-workshop.jpg" alt="Shalom presenting at the NIEP-SIP stakeholder workshop" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <span class="ph">Photo to add: files/events/niep-sip-workshop.jpg</span>
+            </figure>
+            <div>
+              <time datetime="2026-04-29">29 April 2026</time>
+              <h3>National Integrated Electricity Policy Strategic Implementation Plan</h3>
+              <p class="where">Stakeholder workshop, Federal Ministry of Power</p>
+              <p>Presented the energy transition and governance components of the plan to a workshop attended by the Minister of Power.</p>
+            </div>
+          </li>
+          <li class="talk">
+            <figure class="photo">
+              <img src="files/events/nrgi-workshop.jpg" alt="Shalom in a working session at the NRGI validation workshop" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <span class="ph">Photo to add: files/events/nrgi-workshop.jpg</span>
+            </figure>
+            <div>
+              <time datetime="2026-04-29">29 April 2026</time>
+              <h3>The Gas-to-Power Paradox</h3>
+              <p class="where">NRGI Validation Workshop, Abuja</p>
+              <p>Presented at the validation workshop for NRGI's work on gas-to-power in Nigeria.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="divider" aria-hidden="true"></div>
+        <div class="podcast">
+          <div>
+            <h3>Connecting the Dots</h3>
+            <p>A Nextier podcast hosted by Emeka Okpukpara that brings policymakers, investors and energy leaders into evidence-based conversation on Africa's energy future. As executive producer and editor, I run it end to end: guest research, concept and script, set, edit, motion graphics and distribution.</p>
+            <p class="count">24<span>full episodes produced, video and audio</span></p>
+          </div>
+          <div class="embed">
+            <div class="ratio"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PLFCQamkOhyrzl2SuqasEjRlu0AMc88-zV" title="Connecting the Dots podcast playlist" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+            <div class="embed-cap"><span>Full playlist, plays here</span><a href="https://www.youtube.com/playlist?list=PLFCQamkOhyrzl2SuqasEjRlu0AMc88-zV" target="_blank" rel="noopener">Open on YouTube</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- A-05 Presentations (was A-04) -->
+    <section class="group" id="work-presentations" aria-labelledby="slides-h">
+      <header class="sheet-head">
+        <span class="sheet-no">A-05</span>
         <h2 id="slides-h" tabindex="-1">Presentations</h2>
         <p>Decks I designed and wrote</p>
       </header>
@@ -1016,81 +1204,6 @@ html.viewer-open{overflow:hidden}
       </div>
     </section>
 
-    <!-- A-05 Speaking -->
-    <section class="group" id="work-speaking" aria-labelledby="speaking-h">
-      <header class="sheet-head">
-        <span class="sheet-no">A-05</span>
-        <h2 id="speaking-h" tabindex="-1">Speaking and media</h2>
-        <p>Panels, workshops and the podcast I produce</p>
-      </header>
-      <div class="sheet-body">
-        <ol class="talks" reversed>
-          <li class="talk">
-            <figure class="photo">
-              <img src="files/events/devfest-2026.jpg" alt="Shalom Karunwi presenting the digital and tradable services synthesis at Nextier DevFest 2026, Abuja" loading="lazy" onerror="this.parentNode.classList.add('missing')">
-              <span class="ph">Photo to add: files/events/devfest-2026.jpg</span>
-            </figure>
-            <div>
-              <time datetime="2026-10-13">13 October 2026</time>
-              <h3>The System Problem: Digital and Tradable Services</h3>
-              <p class="where">Nextier Development Festival 2026, Abuja</p>
-              <p>Wrote the briefing note, brought together the panel of operators, investors and policymakers, covered the session and presented its synthesis to the festival. The room overturned the brief's own framing: national positioning and trust, not capital, came out as the first constraint to unlock, with capital ranked near last.</p>
-              <!-- <p class="watch"><a href="https://youtu.be/VIDEO_ID?t=SECONDS" data-modal-frame="https://www.youtube.com/embed/VIDEO_ID?start=SECONDS" data-title="Nextier DevFest 2026 synthesis" target="_blank" rel="noopener">Watch the synthesis, from MM:SS</a></p> -->
-            </div>
-          </li>
-          <li class="talk">
-            <figure class="photo">
-              <img src="files/events/power-dialogue.jpg" alt="Shalom Karunwi on the panel at the 121st Power Dialogue, Abuja" loading="lazy" onerror="this.parentNode.classList.add('missing')">
-              <span class="ph">Photo to add: files/events/power-dialogue.jpg</span>
-            </figure>
-            <div>
-              <time datetime="2026-09-30">30 September 2026</time>
-              <h3>Powering the Next Generation: Youth, Innovation and Nigeria's Energy Transition</h3>
-              <p class="where">121st Power Dialogue, The Electricity Hub, Abuja</p>
-              <p>Panellist alongside speakers from UNDP Nigeria, Genesis Energy Group and Niveo Technology, on jobs, skills, financing and youth participation in the transition.</p>
-              <p class="watch"><a href="https://youtu.be/d8ZMHwVDSu4?t=974" data-modal-frame="https://www.youtube.com/embed/d8ZMHwVDSu4?start=974" data-title="121st Power Dialogue" target="_blank" rel="noopener">Watch my part of the session, from 16:14</a></p>
-            </div>
-          </li>
-          <li class="talk">
-            <figure class="photo">
-              <img src="files/events/niep-sip-workshop.jpg" alt="Shalom presenting at the NIEP-SIP stakeholder workshop" loading="lazy" onerror="this.parentNode.classList.add('missing')">
-              <span class="ph">Photo to add: files/events/niep-sip-workshop.jpg</span>
-            </figure>
-            <div>
-              <time datetime="2026-04-29">29 April 2026</time>
-              <h3>National Integrated Electricity Policy Strategic Implementation Plan</h3>
-              <p class="where">Stakeholder workshop, Federal Ministry of Power</p>
-              <p>Presented the energy transition and governance components of the plan to a workshop attended by the Minister of Power.</p>
-            </div>
-          </li>
-          <li class="talk">
-            <figure class="photo">
-              <img src="files/events/nrgi-workshop.jpg" alt="Shalom in a working session at the NRGI validation workshop" loading="lazy" onerror="this.parentNode.classList.add('missing')">
-              <span class="ph">Photo to add: files/events/nrgi-workshop.jpg</span>
-            </figure>
-            <div>
-              <time datetime="2026-04-29">29 April 2026</time>
-              <h3>The Gas-to-Power Paradox</h3>
-              <p class="where">NRGI Validation Workshop, Abuja</p>
-              <p>Presented at the validation workshop for NRGI's work on gas-to-power in Nigeria.</p>
-            </div>
-          </li>
-        </ol>
-        <div class="divider" aria-hidden="true"></div>
-        <div class="podcast">
-          <div>
-            <h3>Connecting the Dots</h3>
-            <p>A Nextier podcast hosted by Emeka Okpukpara that brings policymakers, investors and energy leaders into evidence-based conversation on Africa's energy future. As executive producer and editor, I run it end to end: guest research, concept and script, set, edit, motion graphics and distribution.</p>
-            <p class="count">24<span>full episodes produced, video and audio</span></p>
-          </div>
-          <div class="embed">
-            <div class="ratio"><iframe data-src="https://www.youtube.com/embed/videoseries?list=PLFCQamkOhyrzl2SuqasEjRlu0AMc88-zV" title="Connecting the Dots podcast playlist" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
-            <div class="embed-cap"><span>Full playlist, plays here</span><a href="https://www.youtube.com/playlist?list=PLFCQamkOhyrzl2SuqasEjRlu0AMc88-zV" target="_blank" rel="noopener">Open on YouTube</a></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     </section>
 
     <!-- About (A-06) -->
@@ -1102,18 +1215,27 @@ html.viewer-open{overflow:hidden}
       </header>
       <div class="sheet-body">
         <div class="about">
-          <div>
+          <div class="about-lead">
             <p class="intro">Currently embedded in Nigeria's energy sector, I work across research, data, policy, and communication, turning complex systems into actionable insights and ideas into meaningful work.</p>
-            <p>The questions I work on are shared by emerging markets across Africa: who pays for the grid, why a country with Africa's largest gas reserves uses barely a quarter of its gas at home, how regulators set the rules, and how households and small businesses reach financial services. My work already crosses borders. I built the survey dashboard for the AfricaNenda Foundation's study of instant payments, with the World Bank and UNECA, covering 2,279 respondents in 18 African countries, and a financial inclusion dashboard for EFInA on smallholder farmers in Bauchi, Kano and Ebonyi.</p>
-            <p>At Nextier Power I work across the electricity value chain, from generation and grid performance to distribution reform, tariff policy and transition planning, and I try to turn regulatory data into findings a decision-maker can act on. I designed the Nextier Nigeria Power Sector Market Index, authored two chapters of the National Integrated Electricity Policy implementation plan for the Federal Ministry of Power, and co-developed a 20-year review of the sector for UKNIAF (FCDO). I also produce Connecting the Dots, Nextier's podcast on Africa's energy future, from research and script to edit and distribution.</p>
-            <p>I trained as an architect. Architecture taught me to read space, structure and constraint, and the relationship between a design and how people actually live inside it. I was always more interested in what drove the decisions than in the decisions themselves. That curiosity took me to data, and data took me to energy.</p>
-            <p>Outside work, I build things for the pleasure of building them. Nigeria's infrastructure problems are ones I care about personally, not just professionally, and I think the country's energy transition is ultimately a story about people.</p>
+            <p>I trained as an architect, and I still read systems the way I read buildings: structure, constraint, and how people actually live inside them. That curiosity took me to data, and data took me to energy.</p>
           </div>
+          <figure class="photo about-photo">
+            <img src="files/about.jpg" alt="Shalom Karunwi on a site visit, in discussion with an engineer" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+            <span class="ph">Photo to add: files/about.jpg</span>
+          </figure>
+        </div>
+        <section class="focus-areas" aria-labelledby="focus-h">
+          <h2 class="label about-sub" id="focus-h">What I work on</h2>
+          <p class="focus-intro">Questions shared by emerging markets across Africa: who pays for the grid, how regulators set the rules, and how people reach financial services.</p>
+          <ul class="focus-items">
+            <li><h3>Energy and power</h3><p>At Nextier Power, across the electricity value chain. I designed the Nextier Nigeria Power Sector Market Index and authored two chapters of the National Integrated Electricity Policy implementation plan.</p></li>
+            <li><h3>Financial inclusion and payments</h3><p>Survey dashboards for the AfricaNenda Foundation, with the World Bank and UNECA, across 18 African countries, and for EFInA on smallholder farmers.</p></li>
+            <li><h3>Communication</h3><p>I produce Connecting the Dots, Nextier's podcast on Africa's energy future, and run quality assurance on every Energy Insights article.</p></li>
+          </ul>
+        </section>
+        <div class="about-path">
           <div>
-            <figure class="photo">
-              <img src="files/about.jpg" alt="Shalom Karunwi on a site visit, in discussion with an engineer" loading="lazy" onerror="this.parentNode.classList.add('missing')">
-              <span class="ph">Photo to add: files/about.jpg</span>
-            </figure>
+            <h2 class="label about-sub">Career path</h2>
             <ol class="path" aria-label="Career path">
               <li><strong>Architecture</strong><span>Obafemi Awolowo University, 2018 to 2023</span></li>
               <li><strong>Quality assurance</strong><span>Test IO, from 2023</span></li>
@@ -1121,12 +1243,14 @@ html.viewer-open{overflow:hidden}
               <li><strong>Data analyst</strong><span>Nextier Power, 2024 to 2025</span></li>
               <li class="now"><strong>Energy research, policy and data analyst</strong><span>Nextier Power, 2026 to now</span></li>
             </ol>
-            <figure class="photo art-fair">
+          </div>
+          <figure class="about-outside">
+            <div class="photo art-fair">
               <img src="files/events/abuja-art-fair.webp" alt="Shalom Karunwi at the Abuja Art Fair, standing in a gallery hung with paintings" width="1500" height="2000" loading="lazy" onerror="this.parentNode.classList.add('missing')">
               <span class="ph">Photo to add: files/events/abuja-art-fair.webp</span>
-            </figure>
-            <p class="photo-cap">At the Abuja Art Fair</p>
-          </div>
+            </div>
+            <figcaption>Outside work, I build things for the pleasure of building them. <span>At the Abuja Art Fair.</span></figcaption>
+          </figure>
         </div>
         <div class="divider" aria-hidden="true"></div>
         <div class="certs">
@@ -2146,7 +2270,7 @@ html.viewer-open{overflow:hidden}
   var root=document.documentElement; root.classList.add("motion");
   if(reduce.addEventListener) reduce.addEventListener("change",function(e){root.classList.toggle("motion",!e.matches)});
 
-  var blocks="#home .hero > *, .report, .contrib, .project, .guided-head, .gp, .toolkit > div, .slides-intro, .redact-note, .deck, .talk, .podcast > *, .about > div > *, .certs, .contact > *";
+  var blocks="#view-home > .hero > *, .selected-head, .selected-list > li, .view-head, .sheet-head, .report, .contrib, .project, .guided-head, .gp, .toolkit > div, .slides-intro, .redact-note, .deck, .talk, .podcast > *, .about > *, .focus-intro, .focus-items > li, .about-path > *, .certs, .contact > *";
   var reveal=new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("is-in"); reveal.unobserve(e.target) } });
   },{rootMargin:"0px 0px -6% 0px"});
@@ -2208,11 +2332,13 @@ html.viewer-open{overflow:hidden}
   if(!nav) return;
   function setH(){ root.style.setProperty("--nav-h",nav.offsetHeight+"px") }
   setH(); if("ResizeObserver" in window) new ResizeObserver(setH).observe(nav);
-  if(landing&&"IntersectionObserver" in window){
-    new IntersectionObserver(function(es){ nav.classList.toggle("is-solid",!es[0].isIntersecting) },{rootMargin:"-72px 0px 0px 0px"}).observe(landing);
+  /* solid once the content sheet has slid up to the nav */
+  var edge=document.querySelector(".sheet-edge");
+  if(edge&&"IntersectionObserver" in window){
+    new IntersectionObserver(function(es){ var e=es[0]; nav.classList.toggle("is-solid",!e.isIntersecting&&e.boundingClientRect.top<80) },{rootMargin:"-80px 0px 0px 0px"}).observe(edge);
   }
   var chev=landing&&landing.querySelector(".landing-chev");
-  if(chev) chev.addEventListener("click",function(){ var b=document.getElementById("view-home"); window.scrollTo({top:b.getBoundingClientRect().top+window.scrollY,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}) });
+  if(chev) chev.addEventListener("click",function(){ var b=document.querySelector(".sheet-edge"); window.scrollTo({top:b.getBoundingClientRect().top+window.scrollY,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}) });
 
   /* Desktop dropdown: opens on hover and keyboard focus (CSS); Esc or choosing an item closes it */
   var sub=nav.querySelector(".has-sub");
@@ -2248,7 +2374,7 @@ html.viewer-open{overflow:hidden}
   if(cards.length<3) return;
   var n=cards.length,i=0,cap=landing.querySelector(".stage-cap"),stage=landing.querySelector(".stage");
   var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var visible=true,paused=false,stopped=reduce,steps=0,swapT;
+  var paused=false,stopped=reduce,steps=0,swapT;
   function render(){
     cards.forEach(function(c,k){
       c.classList.toggle("is-active",k===i);
@@ -2276,9 +2402,10 @@ html.viewer-open{overflow:hidden}
   stage.addEventListener("mouseleave",function(){ paused=false });
   stage.addEventListener("focusin",function(){ paused=true });
   stage.addEventListener("focusout",function(e){ if(!stage.contains(e.relatedTarget)) paused=false });
-  if("IntersectionObserver" in window) new IntersectionObserver(function(es){ visible=es[0].isIntersecting },{threshold:.4}).observe(landing);
+  var edge=document.querySelector(".sheet-edge");
+  function covered(){ return !document.body.classList.contains("t-home")||(edge&&edge.getBoundingClientRect().top<window.innerHeight*.55) }
   setInterval(function(){
-    if(stopped||paused||!visible||document.hidden||root.classList.contains("intro-on")) return;
+    if(stopped||paused||document.hidden||root.classList.contains("intro-on")||covered()) return;
     go(1,false);
     if(++steps>=n) stopped=true;
   },5000);
