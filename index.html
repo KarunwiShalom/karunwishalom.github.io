@@ -196,12 +196,6 @@ body:not(.t-home) .landing{display:none}
 /* The ending: the plaza blurs and darkens behind a portrait, so the name and tagline stand out */
 .landing-blur{z-index:1;transition:opacity 1s var(--ease)}
 .landing-scrim{z-index:1;background:var(--hero-scrim);transition:opacity 1s var(--ease)}
-.intro-on .landing-blur,.intro-on .landing-scrim{opacity:0}
-.intro-reveal .landing-blur,.intro-reveal .landing-scrim{transition-delay:.35s}
-.landing-poster{z-index:1;opacity:0;transition:opacity .4s ease}
-.landing-video{z-index:2;opacity:0;transition:opacity .4s ease;pointer-events:none}
-.intro-on .landing-poster{opacity:1}
-.intro-on .landing-video.is-playing{opacity:1}
 .landing::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;z-index:3;pointer-events:none;background:linear-gradient(to top,var(--hero-shade-strong),transparent)}
 .landing-centre{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;
   padding:calc(var(--nav-h,64px) + 8px) var(--gutter) calc(env(safe-area-inset-bottom,0px) + 70px);text-align:center}
@@ -216,8 +210,8 @@ body:not(.t-home) .landing{display:none}
 .stage-card.is-next{z-index:2;opacity:1;pointer-events:auto;transform:translateX(calc(var(--card) * .2)) translateY(calc(var(--card) * -.16)) scale(.85) rotateY(-15deg)}
 /* Intro: the stack arrives closed, then fans out */
 .intro-on .stage-card{opacity:0;transform:translateY(16px) scale(.94)}
-.intro-reveal .stage-card.is-active{transition-delay:.35s}
-.intro-reveal .stage-card.is-prev,.intro-reveal .stage-card.is-next{transition-delay:.85s}
+.intro-reveal .stage-card.is-active{transition-delay:.15s}
+.intro-reveal .stage-card.is-prev,.intro-reveal .stage-card.is-next{transition-delay:.4s}
 .stage-text{display:flex;flex-direction:column;align-items:center}
 .landing h1{margin:0;font-family:var(--display);font-weight:var(--w-display);text-transform:uppercase;letter-spacing:var(--track-display);
   font-size:14cqw;line-height:.88;color:var(--hero-text);text-shadow:0 2px 28px var(--hero-shade)}
@@ -237,10 +231,8 @@ body:not(.t-home) .landing{display:none}
 .landing-foot .label{color:inherit}
 .foot-right{justify-self:end;display:grid}
 .foot-right > *{grid-area:1/1;justify-self:end}
-.landing-chev,.landing-skip{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.landing-chev{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end;background:none;border:0;padding:0;color:inherit;cursor:pointer}
 .landing-chev svg{filter:drop-shadow(0 1px 6px var(--hero-shade))}
-.landing-skip{display:none;font:inherit}
-.intro-on .landing-skip{display:inline-flex}
 @media (min-width:769px) and (orientation:landscape){
   .landing{--card:min(30cqw,54svh)}
   .stage{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:7cqw}
@@ -292,10 +284,31 @@ body:not(.t-home) .site-foot{background:transparent}
   body.t-home .landing{position:relative}
   body.t-home .landing-centre,body.t-home .landing-foot,.view{animation:none}
 }
-/* Intro states. html.intro-on: video playing, interface hidden, scroll locked. html.intro-reveal: interface fades in, staggered. */
+/* The intro: dark screen, energy pulse, six words; then the layer dissolves into the landing (about 4.8 s in all) */
+.intro{display:none;position:fixed;inset:0;z-index:60;background:#1D1C1E;overflow:hidden;color:#ECEBE6}
+.intro-on .intro,.intro-reveal .intro{display:block}
+.intro-reveal .intro{opacity:0;pointer-events:none;transition:opacity .8s var(--ease)}
+.intro-ribbon{position:absolute;left:-35%;width:170%;height:58vh;opacity:0;will-change:transform,opacity}
+.intro-ribbon svg{display:block;width:100%;height:100%;overflow:visible}
+.intro-ribbon use{fill:none;stroke:url(#ig)}
+.intro-ribbon .strands use{stroke-width:1.6}
+.intro-ribbon .glow{filter:url(#iglow)}
+.intro-ribbon .glow use{stroke-width:22;opacity:.75}
+.ir1{top:12vh;animation:introSweep 3.9s cubic-bezier(.4,0,.2,1) .05s both}
+.ir2{top:36vh;animation:introSweep2 3.6s cubic-bezier(.4,0,.2,1) .45s both}
+@keyframes introSweep{0%{opacity:0;transform:translate3d(-30%,6vh,0) rotate(-3deg)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate3d(22%,-4vh,0) rotate(2deg)}}
+@keyframes introSweep2{0%{opacity:0;transform:translate3d(-26%,-5vh,0) rotate(2deg)}18%{opacity:.85}80%{opacity:.85}100%{opacity:0;transform:translate3d(24%,5vh,0) rotate(-2deg)}}
+.intro-words{position:absolute;inset:0;margin:0;display:grid;place-items:center;pointer-events:none}
+.intro-words span{grid-area:1/1;font-family:var(--display);font-weight:var(--w-display);font-size:clamp(40px,10vw,112px);letter-spacing:var(--track-display);
+  line-height:1;opacity:0;text-shadow:0 0 40px rgb(98 124 135 / .45);animation:introWord .78s var(--ease) both;animation-delay:calc(.3s + var(--n) * .5s)}
+@keyframes introWord{0%{opacity:0;transform:translateY(12px) scale(.98)}30%,62%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px) scale(1.01)}}
+.intro-skip{position:absolute;right:var(--gutter);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end;
+  background:none;border:0;padding:0;color:#ECEBE6;opacity:.75;cursor:pointer;font-family:var(--display)}
+.intro-skip:hover,.intro-skip:focus-visible{opacity:1}
+/* Intro states. html.intro-on: intro showing, landing interface hidden, scroll locked. html.intro-reveal: interface fades in, quickly staggered. */
 .fade{transition:opacity .9s var(--ease)}
 .intro-on .fade{opacity:0;pointer-events:none}
-.intro-reveal .fade{transition-delay:calc(.3s + var(--i,0) * .12s)}
+.intro-reveal .fade{transition-duration:.6s;transition-delay:calc(.05s + var(--i,0) * .05s)}
 .intro-on,.intro-on body{overflow:hidden}
 
 /* ---------- Site nav: fixed, clear over the landing photo, solid over content ---------- */
@@ -343,7 +356,8 @@ body.t-home .site-nav:not(.is-solid) .nav-links a[aria-current]{color:inherit}
 }
 @media (min-width:769px){.menu{display:none!important}}
 @media (prefers-reduced-motion:reduce){
-  .fade,.site-nav,.nav-home,.nav-sub,.landing-video,.landing-poster,.landing-blur,.landing-scrim,.stage-card,.stage-cap{transition:none}
+  .fade,.site-nav,.nav-home,.nav-sub,.landing-blur,.landing-scrim,.stage-card,.stage-cap{transition:none}
+  .intro{display:none!important}
 }
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center;padding:40px 32px 36px}
 .role{font-family:var(--display);font-weight:var(--w-strong);color:var(--ink);font-size:clamp(19px,2vw,23px);margin:0 0 14px}
@@ -662,19 +676,59 @@ html.viewer-open{overflow:hidden}
 }
 </style>
 <script>
-/* Intro: decide before first paint whether the opening video plays. html.intro-on = play; html.intro-done = go straight to the final hero. */
+/* Intro: decide before first paint whether the opening plays. html.intro-on = play; html.intro-done = go straight to the landing.
+   Skipped on a return visit in the same session, under reduced motion, and on links such as #work. */
 (function(){
-  var r=document.documentElement,skip=false,c=navigator.connection||{};
+  var r=document.documentElement,skip=false;
   try{ if(sessionStorage.getItem("introSeen")==="1") skip=true }catch(e){}
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||"")) skip=true;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) skip=true;
   var h=location.hash; if(h&&h!=="#"&&h!=="#home") skip=true;
   r.classList.add(skip?"intro-done":"intro-on");
-  /* Safety net: whatever happens below, the page is never locked for long */
-  if(!skip) setTimeout(function(){ if(r.classList.contains("intro-on")){ r.classList.remove("intro-on"); r.classList.add("intro-reveal") } },9000);
+  /* Safety net: whatever happens below, the page is never held for more than five seconds */
+  if(!skip) setTimeout(function(){ if(r.classList.contains("intro-on")){ r.classList.remove("intro-on"); r.classList.add("intro-reveal") } },5000);
 })();
 </script>
 </head>
 <body class="t-home">
+
+<!-- Intro (about 4.8 s, first visit per session): an energy pulse sweeps a dark screen while six words fade in and out,
+     then this layer dissolves and the landing bleeds through. -->
+<div class="intro" id="intro">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="ig" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#627C87" stop-opacity="0"/><stop offset=".3" stop-color="#627C87"/><stop offset=".6" stop-color="#D2C5AF"/><stop offset=".85" stop-color="#ECEBE6"/><stop offset="1" stop-color="#ECEBE6" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="iglow" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
+      <path id="istrand" d="M0 330 C 260 330, 430 110, 780 170 S 1230 430, 1600 200" vector-effect="non-scaling-stroke"/>
+    </defs>
+  </svg>
+  <div class="intro-ribbon ir1" aria-hidden="true"><svg viewBox="0 0 1600 500" preserveAspectRatio="none"><g class="glow"><use href="#istrand"/><use href="#istrand" transform="translate(0 28)"/></g><g class="strands"><use href="#istrand"/><use href="#istrand" transform="translate(0 8) rotate(.3)"/><use href="#istrand" transform="translate(0 17) rotate(.6)"/><use href="#istrand" transform="translate(0 27) rotate(.9)"/><use href="#istrand" transform="translate(0 38) rotate(1.2)"/></g></svg></div>
+  <div class="intro-ribbon ir2" aria-hidden="true"><svg viewBox="0 0 1600 500" preserveAspectRatio="none"><g transform="translate(0 500) scale(1 -1)"><g class="glow"><use href="#istrand"/></g><g class="strands"><use href="#istrand"/><use href="#istrand" transform="translate(0 10) rotate(-.4)"/><use href="#istrand" transform="translate(0 21) rotate(-.8)"/></g></g></svg></div>
+  <p class="intro-words" aria-hidden="true">
+    <span style="--n:0">Energy</span><span style="--n:1">Data</span><span style="--n:2">Infrastructure</span><span style="--n:3">Research</span><span style="--n:4">Communication</span><span style="--n:5">Design</span>
+  </p>
+  <button class="intro-skip label" type="button">Skip</button>
+</div>
+<script>
+/* Intro timing. The words and pulse are CSS animations; this ends the intro on time, or at once on Skip or Esc. */
+(function(){
+  var root=document.documentElement,intro=document.getElementById("intro");
+  if(!root.classList.contains("intro-on")){ if(intro) intro.parentNode.removeChild(intro); return }
+  try{ sessionStorage.setItem("introSeen","1") }catch(e){}
+  var done=false,t=setTimeout(finish,3700);   /* "Design" has faded by about 3.6 s */
+  function finish(){
+    if(done) return; done=true; clearTimeout(t);
+    document.removeEventListener("keydown",onKey);
+    root.classList.remove("intro-on"); root.classList.add("intro-reveal");   /* the dark layer dissolves; the landing fades up beneath */
+    setTimeout(function(){ if(intro.parentNode) intro.parentNode.removeChild(intro) },900);
+    setTimeout(function(){ root.classList.remove("intro-reveal") },1600);
+  }
+  function onKey(e){ if(e.key==="Escape"||e.key==="Esc") finish() }
+  document.addEventListener("keydown",onKey);
+  intro.querySelector(".intro-skip").addEventListener("click",finish);
+})();
+</script>
 
 <header class="site-nav fade" style="--i:4">
   <a class="nav-home" href="#home">Shalom Karunwi</a>
@@ -726,7 +780,6 @@ html.viewer-open{overflow:hidden}
       <img src="files/photos/hero-desktop-blur.jpg" alt="" width="1280" height="720">
     </picture>
     <div class="landing-scrim"></div>
-    <video class="landing-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   </div>
   <div class="landing-centre">
     <div class="stage">
@@ -755,56 +808,10 @@ html.viewer-open{overflow:hidden}
     <span class="label fade" style="--i:6">A-01</span>
     <div class="foot-right">
       <button class="landing-chev fade" style="--i:7" type="button" aria-label="Scroll to content"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-      <button class="landing-skip label" type="button">Skip</button>
     </div>
   </div>
 </section>
-<script>
-/* Intro video. Runs straight after the landing markup so the first frame shows at once. Any failure ends on the final hero. */
-(function(){
-  var root=document.documentElement;
-  if(!root.classList.contains("intro-on")) return;
-  var L=document.getElementById("landing"),media=L.querySelector(".landing-media"),video=L.querySelector(".landing-video"),skip=L.querySelector(".landing-skip");
-  var done=false,ready=false,timers=[];
-  function finish(){
-    if(done) return; done=true;
-    timers.forEach(clearTimeout);
-    document.removeEventListener("keydown",onKey);
-    try{ video.pause() }catch(e){}
-    root.classList.remove("intro-on"); root.classList.add("intro-reveal"); /* video and poster fade out over 400 ms, revealing the still */
-    setTimeout(function(){ root.classList.remove("intro-reveal") },2600);
-    setTimeout(function(){ if(poster&&poster.parentNode) poster.parentNode.removeChild(poster); video.removeAttribute("src"); try{ video.load() }catch(e){} video.hidden=true },500);
-  }
-  function onKey(e){ if(e.key==="Escape"||e.key==="Esc") finish() }
-  var poster;
-  try{
-    var v=window.matchMedia("(max-width: 768px), (orientation: portrait)").matches?"mobile":"desktop";
-    poster=new Image(); poster.className="landing-poster"; poster.alt=""; poster.setAttribute("fetchpriority","high");
-    poster.src="files/photos/intro-start-"+v+".jpg";
-    media.insertBefore(poster,video);
-    document.addEventListener("keydown",onKey);
-    skip.addEventListener("click",finish);
-    try{ sessionStorage.setItem("introSeen","1") }catch(e){}
-    timers.push(setTimeout(function(){ if(!ready) finish() },2500)); /* not ready to play through in 2.5 s: skip */
-    video.muted=true; video.playsInline=true;
-    video.addEventListener("canplaythrough",function once(){
-      video.removeEventListener("canplaythrough",once);
-      if(done) return; ready=true;
-      var p=video.play();
-      if(p&&p.then) p.then(started,finish); else started();
-    });
-    video.addEventListener("ended",finish);
-    video.addEventListener("error",finish);
-    video.preload="auto"; video.src="files/video/intro-"+v+".mp4"; video.load();
-  }catch(e){ finish() }
-  function started(){
-    if(done) return;
-    video.classList.add("is-playing");
-    var len=isFinite(video.duration)&&video.duration>0?video.duration:6;
-    timers.push(setTimeout(finish,len*1000+600)); /* never hold the visitor longer than the clip */
-  }
-})();
-</script>
+
 
 
 <!-- Energy glow: slow ribbons of light that sweep left to right behind Work, About and Contact. Drawn once; only position and opacity animate. -->
@@ -2521,7 +2528,7 @@ html.viewer-open{overflow:hidden}
   var edge=document.querySelector(".sheet-edge");
   function covered(){ return !document.body.classList.contains("t-home")||(edge&&edge.getBoundingClientRect().top<window.innerHeight*.55) }
   setInterval(function(){
-    if(stopped||paused||document.hidden||root.classList.contains("intro-on")||covered()) return;
+    if(stopped||paused||document.hidden||root.classList.contains("intro-on")||root.classList.contains("intro-reveal")||covered()) return;
     go(1,false);
     if(++steps>=n) stopped=true;
   },5000);
