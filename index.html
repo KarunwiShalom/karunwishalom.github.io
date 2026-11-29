@@ -29,7 +29,7 @@
 
   /* Roles */
   --sheet:var(--paper);     /* page background */
-  --desk:var(--concrete-pale); --tone:var(--desk);
+  --desk:var(--paper); --tone:var(--desk);
   --text:var(--ink);
   --muted:var(--concrete-dark);
   --faint:var(--concrete-pale);  /* hairlines */
@@ -58,7 +58,6 @@
   --card:min(64cqw,33svh); --card-radius:14px;  /* speaking-photo stack on the landing */
   --gutter:clamp(18px,4vw,40px); --fs-nav:12px;
   --sheet-radius:22px; --grid-opacity:.4;
-  --flaps-h:0px;            /* height of the sticky flap strip, set when it goes sticky */
   /* Motion */
   --ease:cubic-bezier(.2,.7,.2,1); --reveal-rise:16px; --reveal-time:.45s; --dim:.55;
   box-sizing:border-box;
@@ -84,62 +83,48 @@ a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:1.
 a:hover{color:var(--accent)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 img,iframe,svg{max-width:100%}
-.page strong,.page b{color:var(--ink)}
+.views strong,.views b{color:var(--ink)}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* Book */
-.book{max-width:1200px;margin:0 auto;padding:28px 24px 48px}
-.flaps{display:flex;gap:4px;padding:6px 18px 0;overflow-x:auto;scrollbar-width:none;position:relative;z-index:4}
-.flaps::-webkit-scrollbar{display:none}
-.flap{
-  flex:0 0 auto;font-family:var(--display);font-size:16px;text-decoration:none;color:var(--frame);
-  background:var(--tone);border:1px solid var(--frame);border-bottom:none;border-radius:6px 6px 0 0;
-  padding:9px 18px 9px;margin-bottom:-1px;
-  position:relative;top:5px;transition:top .2s ease,background-color .2s ease;
-}
-.flap b{font-weight:var(--w-head);color:var(--frame);margin-right:7px}
-.flap:hover{top:0}
-.flap[aria-current="page"]{background:var(--sheet);color:var(--ink);border-color:var(--frame);top:0;z-index:2;padding-bottom:10px;margin-bottom:-2px}
-.flap[aria-current="page"] b{color:var(--accent)}
-.flap:focus-visible{outline-offset:-4px}
-
-.pages{position:relative;perspective:2600px;perspective-origin:0% 40%}
-.page{
-  display:none;background:var(--sheet);border:1px solid var(--frame);box-shadow:inset 0 0 0 6px var(--sheet),inset 0 0 0 7px var(--frame);
-  transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-}
-.page{color:var(--ink)}
-.page.is-active{display:block;position:relative}
-.page.turn-out,.page.turn-in{display:block;position:absolute;top:0;left:0;right:0;z-index:3;will-change:transform}
-.page.turn-out{animation:turnOut .95s cubic-bezier(.5,.05,.35,1) forwards}
-.page.turn-in{animation:turnIn .95s cubic-bezier(.5,.05,.35,1) forwards}
-.page.turn-out::after,.page.turn-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.18));animation:shade .95s ease forwards}
-.page.turn-in::after{animation-direction:reverse}
-@keyframes turnOut{from{transform:rotateY(0)}to{transform:rotateY(-112deg)}}
-@keyframes turnIn{from{transform:rotateY(-112deg)}to{transform:rotateY(0)}}
-@keyframes shade{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){
-  .page.turn-out,.page.turn-in{animation:none}
-  .page.turn-out{display:none}
-  .page.turn-out::after,.page.turn-in::after{display:none}
-}
-
-.sheet-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;padding:24px 32px 18px;border-bottom:1px solid var(--frame)}
+/* Views: Home, Work, About and Contact. One shows at a time (hash routing). */
+/* Small labels: sheet numbers, coordinates, nav */
 .sheet-no,.label{font-family:var(--display);font-weight:var(--w-label);font-size:var(--fs-label);letter-spacing:var(--track-label);text-transform:uppercase;line-height:1.4;color:var(--muted)}
-.sheet-head h2{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(28px,3.6vw,42px);line-height:1.05;margin:0;letter-spacing:var(--track-display);color:var(--ink)}
+.views{max-width:1200px;margin:0 auto;padding:0 var(--gutter) 80px}
+body:not(.t-home) .views{padding-top:calc(var(--nav-h,64px) + 44px)}
+.view[hidden]{display:none}
+.view-head{padding:0 0 40px;margin:0 0 56px;border-bottom:1px solid var(--faint)}
+.view-head h1{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(52px,10vw,120px);line-height:.95;letter-spacing:var(--track-display);margin:12px 0 0;color:var(--ink)}
+.view-head h1:focus{outline:none}
+.view-head > p:not(.label){margin:18px 0 0;font-size:19px;color:var(--muted);max-width:52ch}
+.view-index{display:flex;flex-wrap:wrap;gap:0 32px;margin:24px 0 0;padding:0;list-style:none}
+.view-index a{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-size:17px}
+.view-index a:hover{color:var(--accent)}
+/* Work groups keep their old sheet number as a small label */
+.group{scroll-margin-top:calc(var(--nav-h,64px) + 16px)}
+.group + .group{margin-top:96px;padding-top:64px;border-top:1px solid var(--faint)}
+.sheet-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;padding:0 0 32px}
+.sheet-head h2{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(34px,4.6vw,56px);line-height:1.02;margin:0;letter-spacing:var(--track-display);color:var(--ink)}
 .sheet-head h2:focus{outline:none}
-.sheet-head p{font-family:var(--display);font-size:16px;color:var(--muted);margin:0 0 0 auto}
-.sheet-body{padding:32px}
-
-/* Title block closes every page */
-.titleblock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);border-top:1px solid var(--frame)}
-.titleblock > div,.titleblock > a{padding:12px 16px;border-right:1px solid var(--frame);font-family:var(--display);font-size:16px;line-height:1.3}
-.titleblock > :last-child{border-right:none}
-.titleblock span{display:block;color:var(--muted);font-weight:var(--w-label);font-size:var(--fs-label);letter-spacing:var(--track-label);text-transform:uppercase;margin-bottom:2px}
-.titleblock a.turn{text-decoration:none;background:var(--frame);color:var(--sheet);display:flex;flex-direction:column;justify-content:center}
-.titleblock a.turn span{color:color-mix(in srgb,var(--sheet) 75%,var(--frame))}
-.titleblock a.turn:hover{background:var(--ink);color:var(--sheet)}
-.titleblock a.turn:hover span{color:var(--sheet)}
+.sheet-head p{flex-basis:100%;font-size:17px;color:var(--muted);margin:0}
+.sheet-body{padding:0}
+/* Home: positioning line, then selected work */
+#view-home > .hero{padding:80px 0 48px}
+.selected{margin-top:24px;padding-top:56px;border-top:1px solid var(--faint)}
+.selected-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px}
+.selected-head h2{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(30px,3.8vw,44px);letter-spacing:var(--track-display);line-height:1.05;margin:0;color:var(--ink)}
+.selected-head a{text-decoration:none;color:var(--accent);display:inline-flex;align-items:center;min-height:44px}
+.selected-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sel-card{display:flex;flex-direction:column;gap:12px;height:100%;box-sizing:border-box;padding:24px 24px 28px;border:1px solid var(--faint);text-decoration:none;color:var(--ink);transition:border-color .2s ease}
+.sel-card:hover,.sel-card:focus-visible{border-color:var(--ink);color:var(--ink)}
+.sel-card h3{font-family:var(--display);font-weight:var(--w-head);font-size:22px;line-height:1.22;letter-spacing:var(--track-head);margin:0}
+.sel-card p{margin:0;color:var(--muted)}
+/* Footer */
+.site-foot{max-width:1200px;margin:0 auto;padding:28px var(--gutter) calc(env(safe-area-inset-bottom,0px) + 40px);box-sizing:border-box;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;border-top:1px solid var(--faint);font-size:16px;line-height:1.4;color:var(--ink)}
+.site-foot .label{display:block;margin-bottom:6px}
+.site-foot a{text-decoration:none}
+.site-foot a:hover{color:var(--accent)}
+.intro-on .site-foot{visibility:hidden}
 
 /* Photos */
 .photo{position:relative;background:var(--panel);overflow:hidden;margin:0}
@@ -265,8 +250,6 @@ body.t-home .site-nav:not(.is-solid) .nav-links a[aria-current]{color:inherit}
   .menu-btn{display:inline-flex}
 }
 @media (min-width:769px){.menu{display:none!important}}
-/* The fixed nav sits over the sheets on every route except Home, where the landing comes first */
-body:not(.t-home) .book{padding-top:calc(var(--nav-h,64px) + 20px)}
 @media (prefers-reduced-motion:reduce){
   .fade,.site-nav,.nav-home,.nav-sub,.landing-video,.landing-poster,.landing-blur,.landing-scrim,.stage-card,.stage-cap{transition:none}
 }
@@ -454,6 +437,9 @@ html.viewer-open{overflow:hidden}
 .about p{margin:0 0 16px;max-width:62ch}
 .about .intro{font-size:20px;line-height:1.55;font-weight:500}
 .about .photo{aspect-ratio:4/5;margin-bottom:24px}
+.about .photo.art-fair{margin:32px 0 0}
+.about .photo.art-fair img{object-position:50% 62%}
+.photo-cap{margin:8px 0 0;font-size:15px;color:var(--muted)}
 .path{list-style:none;margin:0;padding:0;position:relative}
 .path::before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:1px;background:var(--ink)}
 .path li{position:relative;padding:0 0 20px 32px}
@@ -482,47 +468,19 @@ html.viewer-open{overflow:hidden}
   .hero{padding:36px 20px 28px}
   .reports{grid-template-columns:1fr}
   .toolkit,.certs ul{grid-template-columns:1fr}
-  .titleblock{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .titleblock > :nth-child(2){border-right:none}
-  .titleblock > :nth-child(-n+2){border-bottom:1px solid var(--frame)}
-  .sheet-body{padding:24px 20px}
-  .sheet-head{padding:18px 20px 14px}
-  .sheet-head p{margin-left:0;flex-basis:100%}
+  .selected-list{grid-template-columns:1fr}
+  #view-home > .hero{padding:56px 0 40px}
+  .group + .group{margin-top:72px;padding-top:48px}
   .contrib li{grid-template-columns:1fr;gap:4px}
 }
 @media (max-width:560px){
-  .book{padding:18px 12px 36px}
-  .flaps{padding:0 8px}
-  .flap{padding:8px 13px 7px;font-size:15px}
-  .flap .lbl{display:none}
-  .flap[aria-current="page"] .lbl{display:inline}
+  .site-foot{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lede{font-size:18px}
   .dims text{font-size:21px}
   .dims text.note{font-size:19px}
   .dims text.big{font-size:36px}
   .dims text.tight{font-size:19px}
 }
-/* Flap icons: sheet number plus icon replaces the long labels on small screens. Icons are masks, so they take the flap colour. */
-.ico{display:none;flex:0 0 auto;width:28px;height:28px;background:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
-.ico-home{--icon:url("files/graphics/icon-home.svg")}
-.ico-research{--icon:url("files/graphics/icon-research.svg")}
-.ico-technical{--icon:url("files/graphics/icon-technical.svg")}
-.ico-presentations{--icon:url("files/graphics/icon-presentations.svg")}
-.ico-speaking{--icon:url("files/graphics/icon-speaking.svg")}
-.ico-about{--icon:url("files/graphics/icon-about.svg")}
-.ico-contact{--icon:url("files/graphics/icon-contact.svg")}
-@media (max-width:560px){
-  .flap{display:inline-flex;align-items:center;gap:7px}
-  .flap b{margin-right:0}
-  .ico{display:block}
-}
-/* Sticky flap strip on phones, clear of the notch */
-@media (max-width:767px){
-  .flaps{position:sticky;top:var(--nav-h,0px);z-index:6;margin:0 -24px;padding:calc(env(safe-area-inset-top,0px) + 8px) 30px 0;
-    background-color:var(--tone,var(--desk));transition:background-color .6s ease}
-}
-@media (max-width:560px){.flaps{margin:0 -12px;padding-left:20px;padding-right:20px}}
-
 /* A-03 project covers: phones and tablets only, above the text */
 .cover{display:none;aspect-ratio:16/10;margin:0 0 18px;background:var(--panel);border:1px solid var(--faint)}
 .cover img{object-fit:contain}
@@ -694,26 +652,15 @@ html.viewer-open{overflow:hidden}
 })();
 </script>
 
-<div class="book">
-  <nav class="flaps" aria-label="Sheets">
-    <a class="flap t-home" href="#home" data-page="home"><b>A-01</b><i class="ico ico-home" aria-hidden="true"></i><span class="lbl">Home</span></a>
-    <a class="flap t-research" href="#research" data-page="research"><b>A-02</b><i class="ico ico-research" aria-hidden="true"></i><span class="lbl">Research</span></a>
-    <a class="flap t-technical" href="#technical" data-page="technical"><b>A-03</b><i class="ico ico-technical" aria-hidden="true"></i><span class="lbl">Technical work</span></a>
-    <a class="flap t-slides" href="#slides" data-page="slides"><b>A-04</b><i class="ico ico-presentations" aria-hidden="true"></i><span class="lbl">Presentations</span></a>
-    <a class="flap t-speaking" href="#speaking" data-page="speaking"><b>A-05</b><i class="ico ico-speaking" aria-hidden="true"></i><span class="lbl">Speaking</span></a>
-    <a class="flap t-about" href="#about" data-page="about"><b>A-06</b><i class="ico ico-about" aria-hidden="true"></i><span class="lbl">About</span></a>
-    <a class="flap t-contact" href="#contact" data-page="contact"><b>A-07</b><i class="ico ico-contact" aria-hidden="true"></i><span class="lbl">Contact</span></a>
-  </nav>
+<main class="views" id="main">
 
-  <main class="pages">
-
-    <!-- A-01 Home -->
-    <section class="page t-home is-active" id="home" data-index="0" aria-labelledby="home-h">
+    <!-- Home (A-01) -->
+    <section class="view" id="view-home" data-view="home" aria-labelledby="home-h">
       <div class="hero">
         <div>
-          <p class="lede">Trained as an architect, I now read a different kind of structure: why Nigeria's electricity sector works the way it does, and what the numbers say about how it could work better.</p>
+          <p class="lede">Trained as an architect, I now read a different kind of structure: why energy and financial systems in emerging markets work the way they do, and what the numbers say about how they could work better.</p>
           <div class="actions">
-            <a class="btn solid" href="#research">See the research</a>
+            <a class="btn solid" href="#work-research">See the research</a>
             <a class="btn" href="files/Shalom_Karunwi_CV.pdf" download>Download CV</a>
           </div>
         </div>
@@ -727,7 +674,7 @@ html.viewer-open{overflow:hidden}
             <rect class="frame" x="40" y="40" width="360" height="450"/>
             <!-- vertical dimension -->
             <path class="dim" pathLength="1" d="M432 40 V490 M424 40 H440 M424 490 H440 M428 48 L432 40 L436 48 M428 482 L432 490 L436 482"/>
-            <a href="#research" aria-label="63.5 on the N-PSMI, Q2 2026: see the research">
+            <a href="#work-research" aria-label="63.5 on the N-PSMI, Q2 2026: see the research">
               <rect class="hit" x="440" y="218" width="122" height="86"/>
               <text class="big" x="448" y="250">63.5</text>
               <text class="tight" x="448" y="274">N-PSMI, Q2 2026</text>
@@ -735,7 +682,7 @@ html.viewer-open{overflow:hidden}
             </a>
             <!-- horizontal dimension -->
             <path class="dim" pathLength="1" d="M40 522 H400 M40 512 V532 M400 512 V532 M48 518 L40 522 L48 526 M392 518 L400 522 L392 526"/>
-            <a href="#speaking" aria-label="24 podcast episodes produced: see Speaking and media">
+            <a href="#work-speaking" aria-label="24 podcast episodes produced: see Speaking and media">
               <rect class="hit" x="34" y="532" width="232" height="44"/>
               <text class="big" x="40" y="566">24</text>
               <text x="82" y="560">episodes produced</text>
@@ -743,7 +690,7 @@ html.viewer-open{overflow:hidden}
             <!-- leader -->
             <path class="dim" pathLength="1" d="M400 110 L440 110 L456 140 H556"/>
             <circle cx="400" cy="110" r="4" fill="var(--ink)"/>
-            <a href="#research" aria-label="NIEP-SIP, two chapters authored: see the research">
+            <a href="#work-research" aria-label="NIEP-SIP, two chapters authored: see the research">
               <rect class="hit" x="450" y="112" width="110" height="56"/>
               <text x="456" y="132">NIEP-SIP</text>
               <text class="note" x="456" y="160">two chapters</text>
@@ -751,16 +698,34 @@ html.viewer-open{overflow:hidden}
           </svg>
         </figure>
       </div>
-      <div class="titleblock">
-        <div><span>Project</span>Shalom Karunwi, portfolio</div>
-        <div><span>Based in</span>Abuja, Nigeria</div>
-        <div><span>Sheet</span>A-01 of A-07</div>
-        <a class="turn" href="#research"><span>Turn to</span>A-02 Research</a>
-      </div>
+      <section class="selected" aria-labelledby="selected-h">
+        <div class="selected-head">
+          <h2 id="selected-h">Selected work</h2>
+          <a class="label" href="#work">All work</a>
+        </div>
+        <ul class="selected-list">
+          <li><a class="sel-card" href="#work-research"><span class="label">A-02 · Research</span><h3>Nigeria Power Sector Intelligence Report, H1 2026</h3><p>Six DisCos improved in Q2, but Kano slid into the red zone.</p></a></li>
+          <li><a class="sel-card" href="#work-technical"><span class="label">A-03 · Technical work</span><h3>Financial inclusion survey dashboard for smallholder farmers</h3><p>EFInA, 2026</p></a></li>
+          <li><a class="sel-card" href="#work-speaking"><span class="label">A-05 · Speaking and media</span><h3>Connecting the Dots</h3><p>A Nextier podcast on Africa's energy future. 24 full episodes produced, video and audio.</p></a></li>
+        </ul>
+      </section>
     </section>
 
+    <!-- Work: the old sheets A-02 to A-05, each kept as a group with its sheet number -->
+    <section class="view" id="view-work" data-view="work" aria-labelledby="work-h">
+      <header class="view-head">
+        <p class="label">A-02 to A-05</p>
+        <h1 id="work-h" tabindex="-1">Work</h1>
+        <ul class="view-index" aria-label="Work sections">
+          <li><a href="#work-research"><span class="nav-no">A-02</span>Research</a></li>
+          <li><a href="#work-technical"><span class="nav-no">A-03</span>Technical work</a></li>
+          <li><a href="#work-presentations"><span class="nav-no">A-04</span>Presentations</a></li>
+          <li><a href="#work-speaking"><span class="nav-no">A-05</span>Speaking and media</a></li>
+        </ul>
+      </header>
+
     <!-- A-02 Research -->
-    <section class="page t-research" id="research" data-index="1" aria-labelledby="research-h">
+    <section class="group" id="work-research" aria-labelledby="research-h">
       <header class="sheet-head">
         <span class="sheet-no">A-02</span>
         <h2 id="research-h" tabindex="-1">Research</h2>
@@ -830,16 +795,10 @@ html.viewer-open{overflow:hidden}
           </ul>
         </div>
       </div>
-      <div class="titleblock">
-        <div><span>Project</span>Shalom Karunwi, portfolio</div>
-        <div><span>Drawing</span>Research</div>
-        <div><span>Sheet</span>A-02 of A-07</div>
-        <a class="turn" href="#technical"><span>Turn to</span>A-03 Technical work</a>
-      </div>
     </section>
 
     <!-- A-03 Technical work -->
-    <section class="page t-technical" id="technical" data-index="2" aria-labelledby="technical-h">
+    <section class="group" id="work-technical" aria-labelledby="technical-h">
       <header class="sheet-head">
         <span class="sheet-no">A-03</span>
         <h2 id="technical-h" tabindex="-1">Technical work</h2>
@@ -964,16 +923,10 @@ html.viewer-open{overflow:hidden}
           <div><h4>Methods</h4><p>Composite index design, Poisson and Monte Carlo models, attribution modelling, monitoring and evaluation frameworks.</p></div>
         </div>
       </div>
-      <div class="titleblock">
-        <div><span>Project</span>Shalom Karunwi, portfolio</div>
-        <div><span>Drawing</span>Technical work</div>
-        <div><span>Sheet</span>A-03 of A-07</div>
-        <a class="turn" href="#slides"><span>Turn to</span>A-04 Presentations</a>
-      </div>
     </section>
 
     <!-- A-04 Presentations -->
-    <section class="page t-slides" id="slides" data-index="3" aria-labelledby="slides-h">
+    <section class="group" id="work-presentations" aria-labelledby="slides-h">
       <header class="sheet-head">
         <span class="sheet-no">A-04</span>
         <h2 id="slides-h" tabindex="-1">Presentations</h2>
@@ -1061,16 +1014,10 @@ html.viewer-open{overflow:hidden}
             </ul>
           </div>
       </div>
-      <div class="titleblock">
-        <div><span>Project</span>Shalom Karunwi, portfolio</div>
-        <div><span>Drawing</span>Presentations</div>
-        <div><span>Sheet</span>A-04 of A-07</div>
-        <a class="turn" href="#speaking"><span>Turn to</span>A-05 Speaking</a>
-      </div>
     </section>
 
     <!-- A-05 Speaking -->
-    <section class="page t-speaking" id="speaking" data-index="4" aria-labelledby="speaking-h">
+    <section class="group" id="work-speaking" aria-labelledby="speaking-h">
       <header class="sheet-head">
         <span class="sheet-no">A-05</span>
         <h2 id="speaking-h" tabindex="-1">Speaking and media</h2>
@@ -1142,19 +1089,15 @@ html.viewer-open{overflow:hidden}
           </div>
         </div>
       </div>
-      <div class="titleblock">
-        <div><span>Project</span>Shalom Karunwi, portfolio</div>
-        <div><span>Drawing</span>Speaking and media</div>
-        <div><span>Sheet</span>A-05 of A-07</div>
-        <a class="turn" href="#about"><span>Turn to</span>A-06 About</a>
-      </div>
     </section>
 
-    <!-- A-05 About -->
-    <section class="page t-about" id="about" data-index="5" aria-labelledby="about-h">
-      <header class="sheet-head">
-        <span class="sheet-no">A-06</span>
-        <h2 id="about-h" tabindex="-1">About</h2>
+    </section>
+
+    <!-- About (A-06) -->
+    <section class="view" id="view-about" data-view="about" aria-labelledby="about-h">
+      <header class="view-head">
+        <p class="label">A-06</p>
+        <h1 id="about-h" tabindex="-1">About</h1>
         <p>From buildings to systems</p>
       </header>
       <div class="sheet-body">
@@ -1178,6 +1121,11 @@ html.viewer-open{overflow:hidden}
               <li><strong>Data analyst</strong><span>Nextier Power, 2024 to 2025</span></li>
               <li class="now"><strong>Energy research, policy and data analyst</strong><span>Nextier Power, 2026 to now</span></li>
             </ol>
+            <figure class="photo art-fair">
+              <img src="files/events/abuja-art-fair.webp" alt="Shalom Karunwi at the Abuja Art Fair, standing in a gallery hung with paintings" width="1500" height="2000" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+              <span class="ph">Photo to add: files/events/abuja-art-fair.webp</span>
+            </figure>
+            <p class="photo-cap">At the Abuja Art Fair</p>
           </div>
         </div>
         <div class="divider" aria-hidden="true"></div>
@@ -1189,19 +1137,13 @@ html.viewer-open{overflow:hidden}
           </ul>
         </div>
       </div>
-      <div class="titleblock">
-        <div><span>Project</span>Shalom Karunwi, portfolio</div>
-        <div><span>Drawing</span>About</div>
-        <div><span>Sheet</span>A-06 of A-07</div>
-        <a class="turn" href="#contact"><span>Turn to</span>A-07 Contact</a>
-      </div>
     </section>
 
-    <!-- A-06 Contact -->
-    <section class="page t-contact" id="contact" data-index="6" aria-labelledby="contact-h">
-      <header class="sheet-head">
-        <span class="sheet-no">A-07</span>
-        <h2 id="contact-h" tabindex="-1">Contact</h2>
+    <!-- Contact (A-07) -->
+    <section class="view" id="view-contact" data-view="contact" aria-labelledby="contact-h">
+      <header class="view-head">
+        <p class="label">A-07</p>
+        <h1 id="contact-h" tabindex="-1">Contact</h1>
         <p>Research, roles and collaboration</p>
       </header>
       <div class="sheet-body">
@@ -1219,15 +1161,16 @@ html.viewer-open{overflow:hidden}
           </ul>
         </div>
       </div>
-      <div class="titleblock">
-        <div><span>Project</span>Shalom Karunwi, portfolio</div>
-        <div><span>Drawing</span>Contact</div>
-        <div><span>Sheet</span>A-07 of A-07</div>
-        <a class="turn" href="#home"><span>Back to</span>A-01 Home</a>
-      </div>
     </section>
   </main>
-</div>
+
+<footer class="site-foot">
+  <div><span class="label">Project</span>Shalom Karunwi, portfolio</div>
+  <div><span class="label">Based in</span>Abuja, Nigeria</div>
+  <a href="files/Shalom_Karunwi_CV.pdf" download><span class="label">CV</span>Download PDF</a>
+  <a href="#home"><span class="label">Back to</span>Home</a>
+  <!-- Footer mark (files/logo-sk.svg) goes here in step 7. -->
+</footer>
 
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2041,98 +1984,51 @@ html.viewer-open{overflow:hidden}
 
 </template>
 <script>
+/* Routing: four views (#home, #work, #about, #contact; the elements are #view-home and so on, so the browser never jumps to them itself). #work-research and the other Work groups open Work and scroll to the group.
+   Old sheet links (#research, #technical, #slides, #speaking) still work. */
 (function(){
-  var pages=[].slice.call(document.querySelectorAll(".page"));
-  var flaps=[].slice.call(document.querySelectorAll(".flap"));
-  var book=document.querySelector(".book");
-  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var current=document.getElementById("home");
-  var busy=false;
-
-  /* Until the sheets merge into Work (step 3), the new hashes point at the existing sheets */
-  var ALIAS={"work":"research","work-research":"research","work-technical":"technical","work-presentations":"slides","work-speaking":"speaking"};
-  var GROUP={research:"work",technical:"work",slides:"work",speaking:"work",about:"about",contact:"contact"};
-  function resolve(id){return ALIAS[id]||id}
-  function byId(id){return pages.find(function(p){return p.id===id})||null}
-  function loadEmbeds(page){
-    page.querySelectorAll("iframe[data-src]").forEach(function(f){f.src=f.getAttribute("data-src");f.removeAttribute("data-src")});
+  var views=[].slice.call(document.querySelectorAll(".view"));
+  var OLD={research:"work-research",technical:"work-technical",slides:"work-presentations",speaking:"work-speaking"};
+  var TITLE={home:"",work:"Work",about:"About",contact:"Contact"};
+  var current=null,lazy=null;
+  function navH(){ var n=document.querySelector(".site-nav"); return n?n.offsetHeight:0 }
+  function parse(){
+    var id=(location.hash||"#home").slice(1); id=OLD[id]||id;
+    var view=id,group=null;
+    if(id.indexOf("work-")===0&&document.getElementById(id)){ group=id; view="work" }
+    if(!views.some(function(v){return v.getAttribute("data-view")===view})){ view="home"; group=null }
+    return {view:view,group:group};
   }
-  function markFlap(id){
-    flaps.forEach(function(f){
-      if(f.getAttribute("data-page")===id) f.setAttribute("aria-current","page"); else f.removeAttribute("aria-current");
-    });
-    var active=flaps.find(function(f){return f.getAttribute("data-page")===id});
-    document.querySelectorAll("[data-nav]").forEach(function(a){ if(a.getAttribute("data-nav")===GROUP[id]) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current") });
-    var bar=document.querySelector(".flaps");if(active&&bar){var l=active.offsetLeft,r=l+active.offsetWidth;if(l<bar.scrollLeft)bar.scrollLeft=l-8;else if(r>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=r-bar.clientWidth+8}
+  function loadEmbeds(view){
+    var frames=view.querySelectorAll("iframe[data-src]");
+    function load(f){ if(f.hasAttribute("data-src")){ f.src=f.getAttribute("data-src"); f.removeAttribute("data-src") } }
+    if(!("IntersectionObserver" in window)){ frames.forEach(load); return }
+    lazy=lazy||new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ load(e.target); lazy.unobserve(e.target) } }) },{rootMargin:"600px 0px"});
+    frames.forEach(function(f){ lazy.observe(f) });
   }
-  function focusHeading(page){
-    var h=page.id==="home"?document.getElementById("home-h"):page.querySelector("h1[tabindex],h2[tabindex]");
-    if(h) h.focus({preventScroll:true});
-  }
-  function bringBookIntoView(id){
-    if(id==="home"){ window.scrollTo(0,0); return }
-    var top=book.getBoundingClientRect().top+window.scrollY;
-    if(window.scrollY>top) window.scrollTo(0,top);
-  }
-
-  function show(id,instant){
-    var next=byId(id)||byId("home");
-    if(next===current||busy){markFlap(current.id);return}
-    var forward=Number(next.dataset.index)>Number(current.dataset.index);
-    var prev=current;
-    markFlap(next.id);
-    loadEmbeds(next);
-    document.body.className="t-"+next.id;
-    document.title=(next.id==="home"?"":next.querySelector("h2").textContent+": ")+"Shalom Karunwi";
-
-    if(instant||reduce){
-      prev.classList.remove("is-active");
-      next.classList.add("is-active");
-      current=next; bringBookIntoView(next.id); if(!instant) focusHeading(next);
-      return;
+  function show(instant){
+    var r=parse(),next=document.getElementById("view-"+r.view),changed=next!==current;
+    if(changed){
+      views.forEach(function(v){ v.hidden=v!==next });
+      document.body.className="t-"+r.view;
+      document.title=(TITLE[r.view]?TITLE[r.view]+": ":"")+"Shalom Karunwi";
+      document.querySelectorAll("[data-nav]").forEach(function(a){ if(a.getAttribute("data-nav")===r.view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current") });
+      loadEmbeds(next);
+      current=next;
     }
-    busy=true;
-    bringBookIntoView(next.id);
-    if(forward){
-      // The current page turns away to the left, revealing the next page beneath it.
-      next.classList.add("is-active");
-      prev.classList.remove("is-active");
-      prev.classList.add("turn-out");
-      prev.addEventListener("animationend",function done(e){
-        if(e.target!==prev) return;
-        prev.removeEventListener("animationend",done);
-        prev.classList.remove("turn-out");
-        finish(next);
-      });
-    }else{
-      // An earlier page turns back over the current one.
-      next.classList.add("turn-in");
-      next.addEventListener("animationend",function done(e){
-        if(e.target!==next) return;
-        next.removeEventListener("animationend",done);
-        next.classList.remove("turn-in");
-        prev.classList.remove("is-active");
-        next.classList.add("is-active");
-        finish(next);
-      });
+    var target=r.group?document.getElementById(r.group):null;
+    if(target) window.scrollTo(0,Math.max(0,target.getBoundingClientRect().top+window.scrollY-navH()-16));
+    else window.scrollTo(0,0);
+    if(!instant){
+      var h=target?target.querySelector("h2[tabindex]"):(r.view==="home"?document.getElementById("home-h"):next.querySelector("h1[tabindex]"));
+      if(h) h.focus({preventScroll:true});
     }
   }
-  function finish(next){current=next;busy=false;focusHeading(next);var want=resolve((location.hash||"#home").slice(1));if(byId(want)&&want!==current.id) route(false)}
-
-  function route(instant){
-    var id=resolve((location.hash||"#home").slice(1));
-    show(byId(id)?id:"home",instant);
-  }
-  window.addEventListener("hashchange",function(){route(false)});
-
-  // Start on whichever sheet the link points to, without animating.
-  var startId=resolve((location.hash||"#home").slice(1));
-  if(byId(startId)&&startId!=="home"){current.classList.remove("is-active");current=byId(startId);current.classList.add("is-active");loadEmbeds(current)}
-  document.body.className="t-"+current.id;
-  markFlap(current.id);
+  window.addEventListener("hashchange",function(){ show(false) });
   if("scrollRestoration" in history) history.scrollRestoration="manual";
-  window.addEventListener("load",function(){window.scrollTo(0,0)});
-  window.scrollTo(0,0);
+  show(true);
+  /* images above a group can shift it once they load, so settle the scroll position again */
+  window.addEventListener("load",function(){ if(parse().group) show(true); else window.scrollTo(0,0) });
 })();
 
 (function(){
@@ -2278,29 +2174,19 @@ html.viewer-open{overflow:hidden}
     Array.prototype.forEach.call(list.children,function(c){ focus.observe(c) });
   });
 
-  /* A list that ends near the bottom of a sheet never reaches the centre band, so once the sheet's
-     title block is fully in view, hand focus to any last item still sitting below the centre. */
+  /* A list that ends near the bottom of a page never reaches the centre band, so once the footer
+     is fully in view, hand focus to any last item still sitting below the centre. */
   var end=new IntersectionObserver(function(entries){
     entries.forEach(function(e){
-      e.target.parentNode.querySelectorAll(".focus-list").forEach(function(list){
+      document.querySelectorAll(".view:not([hidden]) .focus-list").forEach(function(list){
         var last=list.lastElementChild, r=last.getBoundingClientRect();
         if(e.isIntersecting&&r.top>window.innerHeight/2&&r.bottom<=window.innerHeight) setFocus(list,[last]);
         else if(!e.isIntersecting&&list._inBand&&list._inBand.length) setFocus(list,list._inBand);
       });
     });
   },{threshold:1});
-  document.querySelectorAll(".page > .titleblock").forEach(function(tb){ end.observe(tb) });
+  var foot=document.querySelector(".site-foot"); if(foot) end.observe(foot);
 })();
-/* Sticky flap strip: tell the hero how tall it is, so the hero sticks just below it */
-(function(){
-  var flaps=document.querySelector(".flaps"), mq=window.matchMedia("(max-width:767px)");
-  if(!flaps) return;
-  function set(){ document.documentElement.style.setProperty("--flaps-h",mq.matches?flaps.offsetHeight+"px":"0px") }
-  set();
-  if("ResizeObserver" in window) new ResizeObserver(set).observe(flaps);
-  if(mq.addEventListener) mq.addEventListener("change",set);
-})();
-
 /* Dimension dividers: load the supplied SVG inline so strokes stay crisp when it stretches */
 (function(){
   var slots=document.querySelectorAll(".divider");
@@ -2326,7 +2212,7 @@ html.viewer-open{overflow:hidden}
     new IntersectionObserver(function(es){ nav.classList.toggle("is-solid",!es[0].isIntersecting) },{rootMargin:"-72px 0px 0px 0px"}).observe(landing);
   }
   var chev=landing&&landing.querySelector(".landing-chev");
-  if(chev) chev.addEventListener("click",function(){ var b=document.querySelector(".book"); window.scrollTo({top:b.getBoundingClientRect().top+window.scrollY,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}) });
+  if(chev) chev.addEventListener("click",function(){ var b=document.getElementById("view-home"); window.scrollTo({top:b.getBoundingClientRect().top+window.scrollY,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}) });
 
   /* Desktop dropdown: opens on hover and keyboard focus (CSS); Esc or choosing an item closes it */
   var sub=nav.querySelector(".has-sub");
