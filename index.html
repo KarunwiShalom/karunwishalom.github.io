@@ -7,8 +7,17 @@
 <meta name="description" content="Shalom Karunwi is a multidisciplinary researcher, analyst and creative professional exploring the complexities and opportunities of emerging markets, currently embedded in Nigeria's energy sector.">
 <meta property="og:title" content="Shalom Karunwi: Researcher and analyst, emerging markets">
 <meta property="og:description" content="Research, data, policy and communication across emerging markets, from Nigeria's energy sector to work spanning 18 African countries.">
-<meta property="og:image" content="files/portrait.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2322262A'/%3E%3Cpath d='M16 4 L10 28 M16 4 L22 28 M7 11 H25 M9 17 H23' stroke='%23E8EBE8' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shalomkarunwi.com/">
+<meta property="og:image" content="https://shalomkarunwi.com/files/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Shalom Karunwi: multidisciplinary researcher, analyst and creative professional, exploring emerging markets">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shalomkarunwi.com/files/og-image.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="files/logo/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="files/logo/favicon-192.png">
+<link rel="apple-touch-icon" href="files/logo/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&display=swap" rel="stylesheet">
@@ -170,7 +179,9 @@ body:not(.t-home) .views{padding-top:var(--nav-h,64px)}
 .sel-card p{margin:0;color:var(--muted)}
 /* Footer */
 .site-foot{position:relative;z-index:1;background:var(--paper);padding:28px var(--page-x) calc(env(safe-area-inset-bottom,0px) + 40px);box-sizing:border-box;
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;border-top:1px solid var(--faint);font-size:16px;line-height:1.4;color:var(--ink)}
+  display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:20px 28px;align-items:start;border-top:1px solid var(--faint);font-size:16px;line-height:1.4;color:var(--ink)}
+.foot-mark{display:block;width:64px}
+.foot-mark img{display:block;width:100%;height:auto}
 .site-foot .label{display:block;margin-bottom:6px}
 .site-foot a{text-decoration:none}
 .site-foot a:hover{color:var(--accent)}
@@ -637,6 +648,7 @@ html.viewer-open{overflow:hidden}
 @media (max-width:600px){.selected-list{grid-template-columns:1fr}}
 @media (max-width:560px){
   .site-foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .foot-mark{grid-column:1/-1;width:56px}
   .lede{font-size:18px}
   .dims text{font-size:21px}
   .dims text.note{font-size:19px}
@@ -1410,11 +1422,16 @@ html.viewer-open{overflow:hidden}
   </main>
 
 <footer class="site-foot">
+  <a class="foot-mark" href="#home" aria-label="Shalom Karunwi, back to Home">
+    <picture>
+      <source srcset="files/logo/logo-sk-white.png" media="(prefers-color-scheme: dark)">
+      <img src="files/logo/logo-sk-black.png" alt="" width="480" height="340" loading="lazy">
+    </picture>
+  </a>
   <div><span class="label">Project</span>Shalom Karunwi, portfolio</div>
   <div><span class="label">Based in</span>Abuja, Nigeria</div>
   <a href="files/Shalom_Karunwi_CV.pdf" download><span class="label">CV</span>Download PDF</a>
   <a href="#home"><span class="label">Back to</span>Home</a>
-  <!-- Footer mark (files/logo-sk.svg) goes here in step 7. -->
 </footer>
 
 
