@@ -57,6 +57,11 @@
   --hero-scrim:rgb(29 28 30 / .32);  /* darkens the blurred plaza behind the text */
   --card:min(64cqw,33svh); --card-radius:14px;  /* speaking-photo stack on the landing */
   --gutter:clamp(18px,4vw,40px); --fs-nav:12px;
+  /* Section header photos: change any of them here. Phones use the -m version. */
+  --head-work:url("files/photos/intro-start-desktop.jpg");   --head-work-m:url("files/photos/intro-start-mobile.jpg");
+  --head-about:url("files/photos/head-about-desktop.jpg");   --head-about-m:url("files/photos/head-about-mobile.jpg");
+  --head-contact:url("files/photos/hero-desktop.jpg");       --head-contact-m:url("files/photos/hero-mobile.jpg");
+  --grid-strength:84%;      /* how much paper covers the grid texture: higher is fainter */
   --page-x:max(var(--gutter),calc((100% - 1200px) / 2 + var(--gutter)));  /* side padding that keeps content to 1200px */
   --sheet-radius:22px; --grid-opacity:.4;
   /* Motion */
@@ -79,8 +84,10 @@
     --energy-opacity:.9; --glow-mid:var(--concrete-light); --glow-end:#ECEBE6;
   }
 }
+html{overflow-x:clip}  /* full-bleed headers use 100vw; never let that add a sideways scroll */
 body{
   margin:0;color:var(--text);background-color:var(--tone,var(--desk));transition:background-color .6s ease;
+  background-image:var(--paper-texture);
   font-family:var(--body);font-weight:var(--w-body);font-size:var(--fs-body);line-height:var(--leading);-webkit-font-smoothing:antialiased;
 }
 a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:3px}
@@ -93,10 +100,45 @@ img,iframe,svg{max-width:100%}
 /* Views: Home, Work, About and Contact. One shows at a time (hash routing). */
 /* Small labels: sheet numbers, coordinates, nav */
 .sheet-no,.label{font-family:var(--display);font-weight:var(--w-label);font-size:var(--fs-label);letter-spacing:var(--track-label);text-transform:uppercase;line-height:1.4;color:var(--muted)}
-.views{display:block;padding:0 var(--page-x) 80px;background:var(--paper)}
+.views{display:block;padding:0 var(--page-x) 80px;background-color:var(--paper);background-image:var(--paper-texture)}
 body:not(.t-home) .views{padding-top:calc(var(--nav-h,64px) + 44px)}
 .view[hidden]{display:none}
 .view-head{padding:0 0 40px;margin:0 0 56px;border-bottom:1px solid var(--faint)}
+/* Photo headers: a crop of an existing still with the title over it and the hero's bottom gradient */
+:root{--paper-texture:linear-gradient(color-mix(in srgb,var(--paper) var(--grid-strength),transparent) 0 0),url("files/graphics/tile-grid.svg")}
+body:not(.t-home) .views{padding-top:var(--nav-h,64px)}
+.photo-head{position:relative;display:flex;align-items:flex-end;box-sizing:border-box;min-height:clamp(320px,54svh,580px);
+  margin:0 calc(50% - 50vw) 56px;padding:0 max(var(--gutter),calc(50vw - 600px + var(--gutter))) clamp(28px,5vw,56px);border-bottom:0;
+  background:var(--hero-bg) var(--head-img) center/cover no-repeat;color:var(--hero-text)}
+.photo-head::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(to top,var(--hero-shade-strong),transparent);pointer-events:none}
+.ph-text{position:relative;z-index:1}
+.view-head.photo-head .label,.view-head.photo-head h1,.view-head.photo-head p{color:var(--hero-text);text-shadow:0 1px 18px var(--hero-shade)}
+.view-head.photo-head h1{margin-top:8px}
+.photo-head p:not(.label){color:var(--hero-text);opacity:.92}
+#view-work .photo-head{--head-img:var(--head-work)}
+#view-about .photo-head{--head-img:var(--head-about);background-position:right center}
+#view-contact .photo-head{--head-img:var(--head-contact)}
+@media (max-width:768px),(orientation:portrait){
+  #view-work .photo-head{--head-img:var(--head-work-m)}
+  #view-about .photo-head{--head-img:var(--head-about-m);background-position:center 20%}
+  #view-contact .photo-head{--head-img:var(--head-contact-m)}
+}
+/* Work opening: contents beside the exploded axonometric */
+.work-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:48px;align-items:center;margin:0 0 72px}
+.work-contents .view-index{display:block;margin:14px 0 0}
+.work-contents .view-index li{border-top:1px solid var(--faint)}
+.work-contents .view-index li:last-child{border-bottom:1px solid var(--faint)}
+.work-contents .view-index a{display:flex;gap:18px;align-items:baseline;padding:14px 0;font-family:var(--display);font-weight:var(--w-display);font-size:clamp(26px,3vw,36px);letter-spacing:var(--track-head);line-height:1.15}
+.work-contents .view-index .nav-no{flex:0 0 3.4em}
+.photo.work-plan{background:transparent;aspect-ratio:928/1152;max-height:440px;width:100%;justify-self:center}
+.work-plan img{object-fit:contain}
+@media (max-width:900px){
+  .work-intro{grid-template-columns:1fr;gap:28px}
+  .work-plan{max-height:none;width:min(70%,320px)}
+}
+/* Line art: the near-white paper is baked out to transparency (same result as multiply, but it also works through
+   the page's layers, which blend modes cannot reach). Charcoal lines in light mode; inverted to light lines in dark mode. */
+@media (prefers-color-scheme:dark){.lineart{filter:invert(1)}}
 .view-head h1{font-family:var(--display);font-weight:var(--w-display);font-size:clamp(52px,10vw,120px);line-height:.95;letter-spacing:var(--track-display);margin:12px 0 0;color:var(--ink)}
 .view-head h1:focus{outline:none}
 .view-head > p:not(.label){margin:18px 0 0;font-size:19px;color:var(--muted);max-width:52ch}
@@ -563,7 +605,6 @@ html.viewer-open{overflow:hidden}
 /* A-03 project covers: phones and tablets only, above the text */
 .cover{display:none;aspect-ratio:16/10;margin:0 0 18px;background:var(--panel);border:1px solid var(--faint)}
 .cover img{object-fit:contain}
-@media (prefers-color-scheme:dark){.cover img{filter:invert(1)}}
 @media (max-width:900px){.cover{display:block}}
 
 /* Dimension divider between the main blocks of a sheet. The SVG is loaded inline by the script so its strokes stay 1px at any width. */
@@ -816,16 +857,28 @@ html.viewer-open{overflow:hidden}
 
     <!-- Work: the old sheets A-02 to A-05, each kept as a group with its sheet number -->
     <section class="view" id="view-work" data-view="work" aria-labelledby="work-h">
-      <header class="view-head">
-        <p class="label">A-02 to A-05</p>
-        <h1 id="work-h" tabindex="-1">Work</h1>
-        <ul class="view-index" aria-label="Work sections">
-          <li><a href="#work-research"><span class="nav-no">A-02</span>Research</a></li>
-          <li><a href="#work-technical"><span class="nav-no">A-03</span>Technical work</a></li>
-          <li><a href="#work-speaking"><span class="nav-no">A-04</span>Speaking and media</a></li>
-          <li><a href="#work-presentations"><span class="nav-no">A-05</span>Presentations</a></li>
-        </ul>
+      <header class="view-head photo-head">
+        <div class="ph-text">
+          <p class="label">A-02 to A-05</p>
+          <h1 id="work-h" tabindex="-1">Work</h1>
+        </div>
       </header>
+      <!-- Opening of Work: a drawing schedule beside the exploded axonometric -->
+      <div class="work-intro">
+        <nav class="work-contents" aria-labelledby="contents-h">
+          <h2 class="label" id="contents-h">Contents</h2>
+          <ul class="view-index">
+            <li><a href="#work-research"><span class="nav-no">A-02</span>Research</a></li>
+            <li><a href="#work-technical"><span class="nav-no">A-03</span>Technical work</a></li>
+            <li><a href="#work-speaking"><span class="nav-no">A-04</span>Speaking and media</a></li>
+            <li><a href="#work-presentations"><span class="nav-no">A-05</span>Presentations</a></li>
+          </ul>
+        </nav>
+        <figure class="photo work-plan">
+          <img class="lineart" src="files/graphics/hero-plan.webp" alt="" width="928" height="1152" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+          <span class="ph">Drawing to add: files/graphics/hero-plan.webp</span>
+        </figure>
+      </div>
 
     <!-- A-02 Research -->
     <section class="group" id="work-research" aria-labelledby="research-h">
@@ -926,7 +979,7 @@ html.viewer-open{overflow:hidden}
         </article>
         <article class="project">
           <div>
-            <figure class="photo cover"><img src="files/graphics/cover-attribution.png" alt="" width="1280" height="800" loading="lazy" onerror="this.parentNode.classList.add('missing')"><span class="ph">Drawing to add: files/graphics/cover-attribution.png</span></figure>
+            <figure class="photo cover"><img class="lineart" src="files/graphics/cover-attribution.webp" alt="" width="1280" height="800" loading="lazy" onerror="this.parentNode.classList.add('missing')"><span class="ph">Drawing to add: files/graphics/cover-attribution.webp</span></figure>
             <h3>Marketing attribution for a professional services platform</h3>
             <p class="meta">Hibarr, 2026</p>
             <p>The client's data lived in six places, and anonymous website visits never connected to the customers they became. I built an identity bridge in PostgreSQL that resolved anonymous sessions to backend user records, then compared position-based and time-decay attribution models.</p>
@@ -957,7 +1010,7 @@ html.viewer-open{overflow:hidden}
         </article>
         <article class="project">
           <div>
-            <figure class="photo cover"><img src="files/graphics/cover-worldcup.png" alt="" width="1280" height="800" loading="lazy" onerror="this.parentNode.classList.add('missing')"><span class="ph">Drawing to add: files/graphics/cover-worldcup.png</span></figure>
+            <figure class="photo cover"><img class="lineart" src="files/graphics/cover-worldcup.webp" alt="" width="1280" height="800" loading="lazy" onerror="this.parentNode.classList.add('missing')"><span class="ph">Drawing to add: files/graphics/cover-worldcup.webp</span></figure>
             <h3>Gold in North America</h3>
             <p class="meta">2026 World Cup prediction system, independent</p>
             <p>A full pipeline from raw match data to live probabilities: a Poisson model blending historical form with squad quality, run through 10,000 Monte Carlo simulations of the tournament.</p>
@@ -972,7 +1025,7 @@ html.viewer-open{overflow:hidden}
         </article>
         <article class="project">
           <div>
-            <figure class="photo cover"><img src="files/graphics/cover-payments.png" alt="" width="1280" height="800" loading="lazy" onerror="this.parentNode.classList.add('missing')"><span class="ph">Drawing to add: files/graphics/cover-payments.png</span></figure>
+            <figure class="photo cover"><img class="lineart" src="files/graphics/cover-payments.webp" alt="" width="1280" height="800" loading="lazy" onerror="this.parentNode.classList.add('missing')"><span class="ph">Drawing to add: files/graphics/cover-payments.webp</span></figure>
             <h3>Instant payments survey dashboard</h3>
             <p class="meta">AfricaNenda Foundation, with the World Bank and UNECA, 2026</p>
             <p>A dashboard for 2,072 respondents across 18 African countries, letting analysts cut results by gender, age, income, economic role and country. Multi-select survey answers were unpivoted into more than 15 related tables. A second wave followed.</p>
@@ -1208,10 +1261,12 @@ html.viewer-open{overflow:hidden}
 
     <!-- About (A-06) -->
     <section class="view" id="view-about" data-view="about" aria-labelledby="about-h">
-      <header class="view-head">
-        <p class="label">A-06</p>
-        <h1 id="about-h" tabindex="-1">About</h1>
-        <p>From buildings to systems</p>
+      <header class="view-head photo-head">
+        <div class="ph-text">
+          <p class="label">A-06</p>
+          <h1 id="about-h" tabindex="-1">About</h1>
+          <p>From buildings to systems</p>
+        </div>
       </header>
       <div class="sheet-body">
         <div class="about">
@@ -1265,10 +1320,12 @@ html.viewer-open{overflow:hidden}
 
     <!-- Contact (A-07) -->
     <section class="view" id="view-contact" data-view="contact" aria-labelledby="contact-h">
-      <header class="view-head">
-        <p class="label">A-07</p>
-        <h1 id="contact-h" tabindex="-1">Contact</h1>
-        <p>Research, roles and collaboration</p>
+      <header class="view-head photo-head">
+        <div class="ph-text">
+          <p class="label">A-07</p>
+          <h1 id="contact-h" tabindex="-1">Contact</h1>
+          <p>Research, roles and collaboration</p>
+        </div>
       </header>
       <div class="sheet-body">
         <div class="contact">
@@ -2270,7 +2327,7 @@ html.viewer-open{overflow:hidden}
   var root=document.documentElement; root.classList.add("motion");
   if(reduce.addEventListener) reduce.addEventListener("change",function(e){root.classList.toggle("motion",!e.matches)});
 
-  var blocks="#view-home > .hero > *, .selected-head, .selected-list > li, .view-head, .sheet-head, .report, .contrib, .project, .guided-head, .gp, .toolkit > div, .slides-intro, .redact-note, .deck, .talk, .podcast > *, .about > *, .focus-intro, .focus-items > li, .about-path > *, .certs, .contact > *";
+  var blocks="#view-home > .hero > *, .selected-head, .selected-list > li, .view-head:not(.photo-head), .ph-text, .work-intro > *, .sheet-head, .report, .contrib, .project, .guided-head, .gp, .toolkit > div, .slides-intro, .redact-note, .deck, .talk, .podcast > *, .about > *, .focus-intro, .focus-items > li, .about-path > *, .certs, .contact > *";
   var reveal=new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("is-in"); reveal.unobserve(e.target) } });
   },{rootMargin:"0px 0px -6% 0px"});
