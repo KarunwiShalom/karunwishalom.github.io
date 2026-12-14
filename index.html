@@ -618,6 +618,10 @@ html.viewer-open{overflow:hidden}
 .photo-strip li:first-child .strip-photo{height:clamp(200px,30vw,340px)}
 .photo-strip .strip-photo img{object-fit:cover}
 .photo-strip .is-portrait img{object-position:top}
+.session-items{list-style:none;margin:12px 0 14px;padding:0;border-top:1px solid var(--faint)}
+.session-items li{padding:10px 0;border-bottom:1px solid var(--faint);font-size:17px;line-height:1.45}
+.session-items .label,.panellists .label{display:block;margin-bottom:2px}
+.panellists{margin-top:4px!important;font-size:16px!important;color:var(--muted)}
 .strip-hint{margin-top:12px!important;font-size:15px!important;color:var(--muted)}
 /* NigeriaNOW!: deliberately lighter */
 .talk-light{grid-template-columns:minmax(0,.7fr) minmax(0,1fr);opacity:.92}
@@ -1189,6 +1193,24 @@ html.viewer-open{overflow:hidden}
       </header>
       <div class="sheet-body">
         <ol class="talks" reversed>
+          <li class="talk talk-feature">
+            <ul class="photo-strip" aria-label="Photos from the Nigeria Climate Change Assembly 2.0">
+              <li><button class="slide-thumb strip-photo" type="button" data-gallery="ncca" data-full="files/events/ncca-panel-1.webp" data-caption="The panel on stage" data-deck="Nigeria Climate Change Assembly 2.0"><img src="files/events/ncca-panel-1.webp" alt="Panel on stage at the Nigeria Climate Change Assembly 2.0, Abuja" loading="lazy"></button></li>
+              <li><button class="slide-thumb strip-photo" type="button" data-gallery="ncca" data-full="files/events/ncca-panel-2.webp" data-caption="Moderating" data-deck="Nigeria Climate Change Assembly 2.0"><img src="files/events/ncca-panel-2.webp" alt="Shalom Karunwi moderating at the Nigeria Climate Change Assembly 2.0" loading="lazy"></button></li>
+            </ul>
+            <div>
+              <p class="talk-role label">Moderator</p>
+              <h3>Nigeria Climate Change Assembly 2.0</h3>
+              <p class="where">Shehu Musa Yar'Adua Centre, Abuja · December 2026 · Theme: "From Commitment to Impact"</p>
+              <p>A merged session covering two programme items:</p>
+              <ul class="session-items">
+                <li><span class="label">Panel</span>Scaling Renewable Energy and Transformation for Energy Transition across Sectors</li>
+                <li><span class="label">Fireside chat</span>Unlocking Green Finance and Climate Investment for Sustainable Growth</li>
+              </ul>
+              <p class="panellists"><span class="label">Panellists</span>Edmund Otaigbe DBA (Access Bank Plc); Prince Xavier Eyamba; Dr. Israel Olajumoke (House of Destiny Global Services; NATOMORAS); Engr Mary Ahuoiza Kumode (Rural Electrification Agency).</p>
+              <p class="strip-hint">Tap or click either photo to see it larger.</p>
+            </div>
+          </li>
           <li class="talk talk-feature">
             <ul class="photo-strip" aria-label="Photos from Nigeria's Annual Wind Energy Roundtable 2026">
               <li><button class="slide-thumb strip-photo" type="button" data-gallery="nwec" data-full="files/events/nwec-roundtable-5.webp" data-caption="Hosting, in front of the Roundtable backdrop" data-deck="Nigeria's Annual Wind Energy Roundtable 2026"><img src="files/events/nwec-roundtable-5.webp" alt="Shalom Karunwi hosting Nigeria's Annual Wind Energy Roundtable 2026, in front of the event backdrop" loading="lazy"></button></li>
