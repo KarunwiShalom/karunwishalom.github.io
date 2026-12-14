@@ -416,7 +416,51 @@ body.t-home .site-nav:not(.is-solid) .nav-links a[aria-current]{color:inherit}
 .score-total small{letter-spacing:normal;font-weight:500;font-size:18px;color:var(--muted);margin-left:8px}
 .report .restated{font-family:var(--display);font-size:16px;color:var(--muted);margin:-4px 0 14px}
 /* An odd card left alone on the last row spans both columns */
-.reports > .report:last-child:nth-child(even){grid-column:1/-1}
+.reports > .report:not(.lead):last-child:nth-child(odd){grid-column:1/-1}  /* two lead cards, so an odd last card sits alone */
+/* N-PSMI card */
+.np-score{display:block}
+.npsmi .score-total small{margin-left:6px}
+.np-period{margin:0 0 18px;font-family:var(--display);color:var(--muted);font-size:16px}
+.np-parts{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.np-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-family:var(--display);font-size:16px;line-height:1.3}
+.np-name{color:var(--ink);display:inline-flex;align-items:baseline;gap:8px}
+.np-swatch{display:inline-block;width:10px;height:10px;flex:0 0 auto;align-self:center}
+.np-name small{color:var(--muted);font-size:14px}
+.np-weight{color:var(--muted);font-size:14px}
+.np-parts .bar{margin:6px 0 4px}
+.np-sub{font-size:14px;color:var(--muted)}
+.np-value{color:var(--ink)}
+.np-history{list-style:none;margin:4px 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--display);font-size:15px}
+.np-history li{display:flex;flex-direction:column;color:var(--muted)}
+.np-history li.is-latest .np-cycle{color:var(--ink);font-weight:var(--w-strong)}
+.np-note{font-size:13px;max-width:30ch}
+.np-next{margin:0 0 14px!important;font-family:var(--display);font-size:15px;color:var(--muted)}
+/* PSI series card */
+.psi-series:not(.has-cover){grid-template-columns:1fr}
+.psi-latest{border-left:1px solid var(--faint);padding-left:16px;margin:6px 0 18px}
+.psi-latest .label{margin:0 0 6px;color:var(--accent)}
+.psi-latest h4{font-family:var(--display);font-weight:var(--w-head);font-size:19px;line-height:1.25;letter-spacing:var(--track-head);color:var(--ink);margin:0 0 2px}
+.psi-latest .meta{margin:0 0 10px}
+.psi-all{align-self:flex-start;margin-top:auto;font:inherit;font-family:var(--display);font-weight:var(--w-strong);font-size:16px;color:var(--ink);background:none;border:1px solid var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.psi-all:hover,.psi-all:focus-visible{background:var(--ink);color:var(--paper)}
+.psi-series > div{display:flex;flex-direction:column}
+.psi-cover{margin:0;align-self:stretch;border:1px solid var(--faint);overflow:hidden;background:var(--panel)}
+.psi-cover img{display:block;width:100%;height:100%;object-fit:cover}
+/* Editions pop-up (the site viewer in list mode) */
+.psi-year h3{font-family:var(--display);font-weight:var(--w-display);font-size:28px;letter-spacing:var(--track-display);margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--faint)}
+.psi-year + .psi-year{margin-top:36px}
+.psi-ed{padding:18px 0 22px;border-bottom:1px solid var(--faint)}
+.psi-ed:last-child{border-bottom:0}
+.psi-ed .label{margin:0 0 6px;color:var(--accent)}
+.viewer-body .psi-ed h4{font-family:var(--display);font-weight:var(--w-head);font-size:20px;line-height:1.25;letter-spacing:var(--track-head);color:var(--ink);margin:0 0 4px}
+.psi-ed .meta{font-family:var(--display);font-size:15px;color:var(--muted);margin:0 0 10px}
+.psi-ed .finding{margin:6px 0 10px}
+.psi-ed .restated{font-family:var(--display);font-size:15px;color:var(--muted)}
+.psi-ed .go{font-family:var(--display);font-weight:var(--w-strong)}
+@media (max-width:560px){
+  .viewer.is-list .viewer-panel{width:100%;height:100%;max-height:none;border:0}
+  .viewer.is-list .viewer-body{padding:16px 18px 48px}
+}
 .contrib{margin-top:28px}
 .contrib h3{font-family:var(--display);font-weight:var(--w-head);font-size:20px;margin:0 0 10px;color:var(--ink);letter-spacing:var(--track-head)}
 .contrib ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--faint)}
@@ -944,37 +988,27 @@ html.viewer-open{overflow:hidden}
       </header>
       <div class="sheet-body">
         <div class="reports">
-          <article class="report lead">
+          <!-- N-PSMI and the PSI series are filled from NPSMI_CYCLES and PSI_EDITIONS at the top of the main script.
+               The text below is what shows if JavaScript is off; the script replaces it with the latest entries. -->
+          <article class="report lead npsmi" id="npsmi-card">
             <div>
-              <h3>Nigeria Power Sector Intelligence Report, H1 2026</h3>
-              <p class="meta">Nextier Power, November 2026.</p>
-              <p>The second edition of the Nextier Nigeria Power Sector Market Index (N-PSMI) report, covering the first two quarters of 2026. It is organised by theme: who is paying for the grid, how much power actually arrived, what customers experienced, who sets the rules, the index itself, and what to watch in the second half.</p>
+              <h3>Nextier Nigeria Power Sector Market Index (N-PSMI)</h3>
+              <p class="meta">Index designer · Nextier Power · Quarterly, published with the PSI report</p>
+              <p>One score, four parts, built from NERC's own data and updated every quarter.</p>
+              <p class="finding">Up from 63.0 in Q1. Money added 0.46 points and the grid 0.40; generation and customer service took away 0.33.</p>
+              <a class="go" href="https://thenextier.com/power/" target="_blank" rel="noopener">About the index</a>
+            </div>
+            <div class="score">
+              <p class="score-total">63.5<small>/ 100</small></p>
+            </div>
+          </article>
+          <article class="report lead psi-series" id="psi-card">
+            <div>
+              <h3>Nigeria Power Sector Intelligence Report Series</h3>
+              <p class="meta">Nextier Power · Published as cumulative editions each year: Q1, H1, 9M and FY</p>
               <p class="finding">Six DisCos improved in Q2, but Kano slid into the red zone.</p>
               <a class="go" href="https://thenextier.com/wp-content/uploads/2026/11/18112026_Nigeria-Power-Sector-Intelligence-Report-H1-2026_Power.pdf" target="_blank" rel="noopener">Read the report</a>
             </div>
-            <div class="score" aria-label="N-PSMI scorecard, Q2 2026">
-              <p class="score-total">63.5<small>of 100</small></p>
-              <span>Commercial viability</span><div class="bar"><i style="width:73.57%"></i></div>
-              <span>Grid and transmission</span><div class="bar"><i style="width:71.47%"></i></div>
-              <span>Customer service</span><div class="bar red"><i style="width:54.32%"></i></div>
-              <span>Generation</span><div class="bar red"><i style="width:51.08%"></i></div>
-            </div>
-          </article>
-          <article class="report">
-            <h3>Nigeria Power Sector Intelligence Report, Q1 2026</h3>
-            <p class="meta">Nextier Power, October 2026. Sole author; designer of the index.</p>
-            <p>The first edition of the Nextier Nigeria Power Sector Market Index (N-PSMI), a weighted composite of generation, transmission, commercial and customer performance built entirely on public NERC data, with a fully published methodology.</p>
-            <p class="finding">Kaduna sharply accelerated meter deployment, yet its revenue recovery stayed at 37%. Metering is a precondition for commercial recovery, not a substitute for it.</p>
-            <p class="restated">Restated to 63.0 after NERC revised Q1 meter installations.</p>
-            <!-- Swap this link for files/PSI_Q1_2026.pdf once Nextier approves hosting -->
-            <a class="go" href="https://thenextier.com/wp-content/uploads/2026/10/Nigeria-Power-Sector-Intelligence-Report_v2-1.pdf" target="_blank" rel="noopener">Read the report</a>
-          </article>
-          <article class="report">
-            <h3>Nigeria Power Sector Intelligence Report, H1 2025</h3>
-            <p class="meta">Nextier Power</p>
-            <p>Commercial and operational performance across all 11 distribution companies, built as a full Power BI suite.</p>
-            <p class="finding">Collection tracks metering (r = 0.73), and losses held at 19 to 20% every month: structural, not cyclical.</p>
-            <a class="go" href="https://thenextier.com/nigerian-power-sector-intelligence-report-h1-2025/" target="_blank" rel="noopener">Read the report</a>
           </article>
           <article class="report">
             <h3>Why Is Nigeria Operating Two Grids?</h3>
@@ -2253,6 +2287,153 @@ html.viewer-open{overflow:hidden}
 </ol>
 
 </template>
+<script>
+/* ===========================================================================
+   Research data. A new PSI edition or N-PSMI cycle is one new entry at the END of its array;
+   the last entry drives the cards (and the Home note), whatever its date string says.
+   =========================================================================== */
+const PSI_EDITIONS = [
+  { year: 2025, edition: "H1 2025", date: "2025",
+    credit: "Nextier Power",
+    summary: "Commercial and operational performance across all 11 distribution companies, built as a full Power BI suite.",
+    headline: "Collection tracks metering (r = 0.73), and losses held at 19 to 20% every month: structural, not cyclical.",
+    url: "https://thenextier.com/nigerian-power-sector-intelligence-report-h1-2025/" },
+  { year: 2026, edition: "Q1 2026", date: "October 2026",
+    credit: "Nextier Power. Sole author and index designer.",
+    summary: "The first edition of the Nextier Nigeria Power Sector Market Index (N-PSMI), a weighted composite of generation, transmission, commercial and customer performance built entirely on public NERC data, with a fully published methodology.",
+    headline: "Kaduna sharply accelerated meter deployment, yet its revenue recovery stayed at 37%. Metering is a precondition for commercial recovery, not a substitute for it.",
+    note: "Restated to 63.0 after NERC revised Q1 meter installations.",
+    /* swap this link for files/PSI_Q1_2026.pdf once Nextier approves hosting */
+    url: "https://thenextier.com/wp-content/uploads/2026/10/Nigeria-Power-Sector-Intelligence-Report_v2-1.pdf" },
+  { year: 2026, edition: "H1 2026", date: "November 2026",
+    credit: "Nextier Power",
+    summary: "The second edition of the Nextier Nigeria Power Sector Market Index (N-PSMI) report, covering the first two quarters of 2026. It is organised by theme: who is paying for the grid, how much power actually arrived, what customers experienced, who sets the rules, the index itself, and what to watch in the second half.",
+    headline: "Six DisCos improved in Q2, but Kano slid into the red zone.",
+    url: "https://thenextier.com/wp-content/uploads/2026/11/18112026_Nigeria-Power-Sector-Intelligence-Report-H1-2026_Power.pdf",
+    cover: "files/photos/sel-psi-h1-2026.webp" }
+];
+
+const NPSMI_CYCLES = [
+  { period: "Q1 2026", score: 63.0, note: "Restated from 62.7 after NERC revised Q1 meter installations." },
+  { period: "Q2 2026", score: 63.5,
+    parts: { money: 73.57, generation: 51.08, grid: 71.47, customers: 54.32 },
+    change: "Up from 63.0 in Q1. Money added 0.46 points and the grid 0.40; generation and customer service took away 0.33." }
+];
+
+/* Method, not data: the four parts, their weights and colour codes (as in the N-PSMI presentation), and the score bands. */
+const NPSMI_PARTS = [
+  { key: "money",      name: "Money",      plain: "commercial viability", weight: 35, colour: "#B67628" },
+  { key: "generation", name: "Generation", plain: "",                     weight: 30, colour: "#B23735" },
+  { key: "grid",       name: "Grid",       plain: "transmission",         weight: 20, colour: "#4E62A2" },
+  { key: "customers",  name: "Customers",  plain: "customer service",     weight: 15, colour: "#356A28" }
+];
+const NPSMI_BANDS = [ { min: 85, name: "Performing" }, { min: 75, name: "Functional" }, { min: 60, name: "Challenged" }, { min: 40, name: "Distressed" }, { min: 0, name: "Failing" } ];
+const NPSMI_NEXT = "Next update: 9M 2026 edition";
+
+(function(){
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e }
+  function link(href,text){ var a=el("a","go",text); a.href=href; a.target="_blank"; a.rel="noopener"; return a }
+  function band(score){ for(var i=0;i<NPSMI_BANDS.length;i++) if(score>=NPSMI_BANDS[i].min) return NPSMI_BANDS[i].name; return "" }
+  function fmt(n){ return Number(n).toFixed(1) }
+  var latest=NPSMI_CYCLES[NPSMI_CYCLES.length-1];
+
+  /* N-PSMI card */
+  var card=document.getElementById("npsmi-card");
+  if(card&&latest){
+    card.innerHTML="";
+    var left=el("div");
+    left.appendChild(el("h3",null,"Nextier Nigeria Power Sector Market Index (N-PSMI)"));
+    left.appendChild(el("p","meta","Index designer · Nextier Power · Quarterly, published with the PSI report"));
+    left.appendChild(el("p",null,"One score, four parts, built from NERC's own data and updated every quarter."));
+    if(latest.change) left.appendChild(el("p","finding",latest.change));
+    var hist=el("ol","np-history"); hist.setAttribute("aria-label","Index history");
+    NPSMI_CYCLES.forEach(function(c,i){
+      var li=el("li",i===NPSMI_CYCLES.length-1?"is-latest":null);
+      li.appendChild(el("span","np-cycle",c.period+" · "+fmt(c.score)));
+      if(c.note) li.appendChild(el("span","np-note",c.note.charAt(0).toLowerCase()+c.note.slice(1).replace(/\.$/,"")));
+      hist.appendChild(li);
+    });
+    left.appendChild(hist);
+    left.appendChild(el("p","np-next",NPSMI_NEXT));
+    left.appendChild(link("https://thenextier.com/power/","About the index"));
+    var right=el("div","score np-score"); right.setAttribute("aria-label","N-PSMI, "+latest.period);
+    var tot=el("p","score-total",fmt(latest.score)); tot.appendChild(el("small",null,"/ 100")); right.appendChild(tot);
+    right.appendChild(el("p","np-period",latest.period));
+    if(latest.parts){
+      var ul=el("ul","np-parts");
+      NPSMI_PARTS.slice().sort(function(a,b){return b.weight-a.weight}).forEach(function(p){
+        var v=latest.parts[p.key]; if(v==null) return;
+        var b=band(v), li=el("li");
+        var top=el("div","np-row"), nm=el("span","np-name");
+        var sw=el("i","np-swatch"); sw.style.background=p.colour; nm.appendChild(sw); nm.appendChild(document.createTextNode(p.name));
+        if(p.plain) nm.appendChild(el("small",null," ("+p.plain+")"));
+        top.appendChild(nm); top.appendChild(el("span","np-weight",p.weight+"%"));
+        var bar=el("div","bar"), fill=el("i"); fill.style.width=Math.max(0,Math.min(100,v))+"%"; fill.style.background=p.colour; bar.appendChild(fill);
+        var bot=el("div","np-row np-sub"); bot.appendChild(el("span","np-value",v.toFixed(2))); bot.appendChild(el("span","np-band",b));
+        li.appendChild(top); li.appendChild(bar); li.appendChild(bot); ul.appendChild(li);
+      });
+      right.appendChild(ul);
+    }
+    card.appendChild(left); card.appendChild(right);
+  }
+
+  /* Home note on the portrait: "63.5 · N-PSMI, Q2 2026" */
+  var hl=document.querySelector('.dims a[href="#work-research"] text.big');
+  if(hl&&latest){
+    hl.textContent=fmt(latest.score);
+    var t=document.querySelector('.dims a[href="#work-research"] text.tight'); if(t) t.textContent="N-PSMI, "+latest.period;
+    hl.parentNode.setAttribute("aria-label",fmt(latest.score)+" on the N-PSMI, "+latest.period+": see the research");
+  }
+
+  /* PSI series card: the last edition in the array */
+  var ed=PSI_EDITIONS[PSI_EDITIONS.length-1], pc=document.getElementById("psi-card");
+  if(pc&&ed){
+    pc.innerHTML=""; pc.classList.toggle("has-cover",!!ed.cover);
+    var l=el("div");
+    l.appendChild(el("h3",null,"Nigeria Power Sector Intelligence Report Series"));
+    l.appendChild(el("p","meta","Nextier Power · Published as cumulative editions each year: Q1, H1, 9M and FY"));
+    var box=el("div","psi-latest");
+    box.appendChild(el("p","label","Latest edition"));
+    box.appendChild(el("h4",null,"Nigeria Power Sector Intelligence Report, "+ed.edition));
+    box.appendChild(el("p","meta",ed.date));
+    box.appendChild(el("p","finding",ed.headline));
+    box.appendChild(link(ed.url,"Read the report"));
+    l.appendChild(box);
+    var all=el("button","psi-all","View all editions ("+PSI_EDITIONS.length+")"); all.type="button"; all.setAttribute("aria-haspopup","dialog");
+    l.appendChild(all);
+    pc.appendChild(l);
+    if(ed.cover){ var f=el("figure","psi-cover"), im=el("img"); im.src=ed.cover; im.alt="Cover of the Nigeria Power Sector Intelligence Report, "+ed.edition; im.loading="lazy"; f.appendChild(im); pc.appendChild(f) }
+    all.addEventListener("click",function(){ openEditions(all) });
+  }
+
+  /* Pop-up: every edition, grouped by year (newest first), newest edition first within each year */
+  function openEditions(opener){
+    var dlg=document.getElementById("viewer"); if(!dlg||typeof dlg.showModal!=="function") return;
+    var title=dlg.querySelector("#viewer-title"),body=dlg.querySelector(".viewer-body"),lnk=dlg.querySelector(".viewer-link"),x=dlg.querySelector(".viewer-x");
+    title.textContent="Nigeria Power Sector Intelligence Report Series";
+    body.className="viewer-body is-list"; body.innerHTML=""; lnk.hidden=true; dlg.classList.add("is-list");
+    var years=[]; PSI_EDITIONS.forEach(function(e){ if(years.indexOf(e.year)<0) years.push(e.year) }); years.sort(function(a,b){return b-a});
+    years.forEach(function(y){
+      var sec=el("section","psi-year"); sec.appendChild(el("h3",null,String(y)));
+      PSI_EDITIONS.map(function(e,i){return {e:e,i:i}}).filter(function(o){return o.e.year===y}).sort(function(a,b){return b.i-a.i}).forEach(function(o){
+        var e=o.e, a=el("article","psi-ed");
+        a.appendChild(el("p","label",e.edition+" · "+e.date+(o.i===PSI_EDITIONS.length-1?" · Latest":"")));
+        a.appendChild(el("h4",null,"Nigeria Power Sector Intelligence Report, "+e.edition));
+        a.appendChild(el("p","meta",e.credit));
+        if(e.summary) a.appendChild(el("p",null,e.summary));
+        a.appendChild(el("p","finding",e.headline));
+        if(e.note) a.appendChild(el("p","restated",e.note));
+        a.appendChild(link(e.url,"Read"));
+        sec.appendChild(a);
+      });
+      body.appendChild(sec);
+    });
+    document.documentElement.classList.add("viewer-open");
+    dlg.showModal(); body.scrollTop=0; x.focus();
+    dlg.addEventListener("close",function done(){ dlg.removeEventListener("close",done); dlg.classList.remove("is-list"); lnk.hidden=false; if(opener) opener.focus({preventScroll:true}) });
+  }
+})();
+</script>
 <script>
 /* Routing: four views (#home, #work, #about, #contact; the elements are #view-home and so on, so the browser never jumps to them itself). #work-research and the other Work groups open Work and scroll to the group.
    Old sheet links (#research, #technical, #slides, #speaking) still work. */
