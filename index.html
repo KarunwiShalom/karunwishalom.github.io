@@ -111,6 +111,12 @@ img,iframe,svg{max-width:100%}
 .views{display:block;padding:0 var(--page-x) 80px;background-color:var(--paper);background-image:var(--paper-texture)}
 body:not(.t-home) .views{padding-top:calc(var(--nav-h,64px) + 44px)}
 .view[hidden]{display:none}
+/* A card opened by link (#efina-card and so on) gets a brief outline that fades over 1.5 s */
+.view [id]{scroll-margin-top:calc(var(--nav-h,64px) + 16px)}
+.is-target{animation:targetFlash 1.5s ease-out both}
+@keyframes targetFlash{0%,20%{outline:2px solid var(--accent);outline-offset:6px}100%{outline:2px solid transparent;outline-offset:6px}}
+.view [tabindex="-1"]:focus{outline:none}
+@media (prefers-reduced-motion:reduce){.is-target{animation:none}}
 .view-head{padding:0 0 40px;margin:0 0 56px;border-bottom:1px solid var(--faint)}
 /* Photo headers: a crop of an existing still with the title over it and the hero's bottom gradient */
 :root{--paper-texture:linear-gradient(color-mix(in srgb,var(--paper) var(--grid-strength),transparent) 0 0),url("files/graphics/tile-grid.svg")}
@@ -1054,7 +1060,7 @@ html.viewer-open{overflow:hidden}
         <p>Things I built, mostly because I wanted to</p>
       </header>
       <div class="sheet-body">
-        <article class="project">
+        <article class="project" id="efina-card">
           <div>
             <h3>Financial inclusion survey dashboard for smallholder farmers</h3>
             <p class="meta">EFInA, 2026</p>
@@ -1070,7 +1076,7 @@ html.viewer-open{overflow:hidden}
             <div class="embed-cap"><span class="hint-m">Scroll sideways to see all of it</span><span class="hint-d">Dashboard, as delivered</span><a href="files/graphics/efina-dashboard.png" data-modal-image data-title="Financial inclusion survey dashboard" target="_blank" rel="noopener">Open larger</a></div>
           </div>
         </article>
-        <article class="project">
+        <article class="project" id="hibarr-card">
           <div>
             <figure class="photo cover"><img class="lineart" src="files/graphics/cover-attribution.webp" alt="" width="1280" height="800" loading="lazy" onerror="this.parentNode.classList.add('missing')"><span class="ph">Drawing to add: files/graphics/cover-attribution.webp</span></figure>
             <h3>Marketing attribution for a professional services platform</h3>
@@ -1116,7 +1122,7 @@ html.viewer-open{overflow:hidden}
             <div class="embed-cap"><span>Live app, running in this page</span><a href="https://gold-na.streamlit.app" data-modal-frame="https://gold-na.streamlit.app/?embed=true" data-title="Gold in North America" target="_blank" rel="noopener">Open larger</a></div>
           </div>
         </article>
-        <article class="project">
+        <article class="project" id="siips-card">
           <div>
             <figure class="photo cover"><img class="lineart" src="files/graphics/cover-payments.webp" alt="" width="1280" height="800" loading="lazy" onerror="this.parentNode.classList.add('missing')"><span class="ph">Drawing to add: files/graphics/cover-payments.webp</span></figure>
             <h3>Instant payments survey dashboard</h3>
@@ -1193,7 +1199,7 @@ html.viewer-open{overflow:hidden}
       </header>
       <div class="sheet-body">
         <ol class="talks" reversed>
-          <li class="talk talk-feature">
+          <li class="talk talk-feature" id="ncca-event">
             <ul class="photo-strip" aria-label="Photos from the Nigeria Climate Change Assembly 2.0">
               <li><button class="slide-thumb strip-photo" type="button" data-gallery="ncca" data-full="files/events/ncca-panel-1.webp" data-caption="The panel on stage" data-deck="Nigeria Climate Change Assembly 2.0"><img src="files/events/ncca-panel-1.webp" alt="Panel on stage at the Nigeria Climate Change Assembly 2.0, Abuja" loading="lazy"></button></li>
               <li><button class="slide-thumb strip-photo" type="button" data-gallery="ncca" data-full="files/events/ncca-panel-2.webp" data-caption="Moderating" data-deck="Nigeria Climate Change Assembly 2.0"><img src="files/events/ncca-panel-2.webp" alt="Shalom Karunwi moderating at the Nigeria Climate Change Assembly 2.0" loading="lazy"></button></li>
@@ -1211,7 +1217,7 @@ html.viewer-open{overflow:hidden}
               <p class="strip-hint">Tap or click either photo to see it larger.</p>
             </div>
           </li>
-          <li class="talk talk-feature">
+          <li class="talk talk-feature" id="nwec-event">
             <ul class="photo-strip" aria-label="Photos from Nigeria's Annual Wind Energy Roundtable 2026">
               <li><button class="slide-thumb strip-photo" type="button" data-gallery="nwec" data-full="files/events/nwec-roundtable-5.webp" data-caption="Hosting, in front of the Roundtable backdrop" data-deck="Nigeria's Annual Wind Energy Roundtable 2026"><img src="files/events/nwec-roundtable-5.webp" alt="Shalom Karunwi hosting Nigeria's Annual Wind Energy Roundtable 2026, in front of the event backdrop" loading="lazy"></button></li>
               <li><button class="slide-thumb strip-photo" type="button" data-gallery="nwec" data-full="files/events/nwec-roundtable-1.webp" data-caption="At the podium" data-deck="Nigeria's Annual Wind Energy Roundtable 2026"><img src="files/events/nwec-roundtable-1.webp" alt="Shalom Karunwi at the podium, hosting Nigeria's Annual Wind Energy Roundtable 2026" loading="lazy"></button></li>
@@ -1266,7 +1272,7 @@ html.viewer-open{overflow:hidden}
               <p class="watch"><a href="https://youtu.be/d8ZMHwVDSu4?t=974" data-modal-frame="https://www.youtube.com/embed/d8ZMHwVDSu4?start=974" data-title="121st Power Dialogue" target="_blank" rel="noopener">Watch my part of the session, from 16:14</a></p>
             </div>
           </li>
-          <li class="talk">
+          <li class="talk" id="niep-sip-event">
             <figure class="photo">
               <a class="photo-open" href="files/events/niep-sip-workshop.jpg" data-modal-image data-title="NIEP-SIP stakeholder workshop" target="_blank" rel="noopener"><img src="files/events/niep-sip-workshop.jpg" alt="Shalom presenting at the NIEP-SIP stakeholder workshop" loading="lazy" onerror="this.parentNode.classList.add('missing')"></a>
               <span class="ph">Photo to add: files/events/niep-sip-workshop.jpg</span>
@@ -2458,7 +2464,9 @@ const NPSMI_NEXT = "Next update: 9M 2026 edition";
 </script>
 <script>
 /* Routing: four views (#home, #work, #about, #contact; the elements are #view-home and so on, so the browser never jumps to them itself). #work-research and the other Work groups open Work and scroll to the group.
-   Old sheet links (#research, #technical, #slides, #speaking) still work. */
+   Old sheet links (#research, #technical, #slides, #speaking) still work.
+   Any other id inside a view (a card such as #npsmi-card or #efina-card) opens that view, scrolls to the card and briefly highlights it;
+   an id that is not on the page falls back to Home. */
 (function(){
   var views=[].slice.call(document.querySelectorAll(".view"));
   var OLD={research:"work-research",technical:"work-technical",slides:"work-presentations",speaking:"work-speaking"};
@@ -2467,10 +2475,14 @@ const NPSMI_NEXT = "Next update: 9M 2026 edition";
   function navH(){ var n=document.querySelector(".site-nav"); return n?n.offsetHeight:0 }
   function parse(){
     var id=(location.hash||"#home").slice(1); id=OLD[id]||id;
-    var view=id,group=null;
+    var view=id,group=null,card=false;
     if(id.indexOf("work-")===0&&document.getElementById(id)){ group=id; view="work" }
-    if(!views.some(function(v){return v.getAttribute("data-view")===view})){ view="home"; group=null }
-    return {view:view,group:group};
+    if(!group&&!views.some(function(v){return v.getAttribute("data-view")===view})){
+      var el=id&&document.getElementById(id),host=el&&el.closest(".view");
+      if(host){ view=host.getAttribute("data-view"); group=id; card=true }
+    }
+    if(!views.some(function(v){return v.getAttribute("data-view")===view})){ view="home"; group=null; card=false }
+    return {view:view,group:group,card:card};
   }
   function loadEmbeds(view){
     var frames=view.querySelectorAll("iframe[data-src]");
@@ -2479,7 +2491,14 @@ const NPSMI_NEXT = "Next update: 9M 2026 edition";
     lazy=lazy||new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ load(e.target); lazy.unobserve(e.target) } }) },{rootMargin:"600px 0px"});
     frames.forEach(function(f){ lazy.observe(f) });
   }
-  function show(instant){
+  /* page position without transforms, so a card still rising in (section reveal) is placed where it will settle */
+  function docTop(el){ var y=0; while(el){ y+=el.offsetTop; el=el.offsetParent } return y }
+  function flash(el){
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.classList.remove("is-target"); void el.offsetWidth; el.classList.add("is-target");
+    el.addEventListener("animationend",function done(){ el.removeEventListener("animationend",done); el.classList.remove("is-target") });
+  }
+  function show(instant,settle){
     var r=parse(),next=document.getElementById("view-"+r.view),changed=next!==current;
     if(changed){
       views.forEach(function(v){ v.hidden=v!==next });
@@ -2490,10 +2509,12 @@ const NPSMI_NEXT = "Next update: 9M 2026 edition";
       current=next;
     }
     var target=r.group?document.getElementById(r.group):null;
-    if(target) window.scrollTo(0,Math.max(0,target.getBoundingClientRect().top+window.scrollY-navH()-16));
+    if(target) window.scrollTo(0,Math.max(0,docTop(target)-navH()-16));
     else window.scrollTo(0,0);
+    if(target&&r.card&&!settle) flash(target);
     if(!instant){
-      var h=target?target.querySelector("h2[tabindex]"):(r.view==="home"?document.getElementById("home-h"):next.querySelector("h1[tabindex]"));
+      var h=target?(target.querySelector("h2[tabindex]")||(r.card?target:null)):(r.view==="home"?document.getElementById("home-h"):next.querySelector("h1[tabindex]"));
+      if(h===target&&!h.hasAttribute("tabindex")) h.setAttribute("tabindex","-1");
       if(h) h.focus({preventScroll:true});
     }
   }
@@ -2501,7 +2522,7 @@ const NPSMI_NEXT = "Next update: 9M 2026 edition";
   if("scrollRestoration" in history) history.scrollRestoration="manual";
   show(true);
   /* images above a group can shift it once they load, so settle the scroll position again */
-  window.addEventListener("load",function(){ if(parse().group) show(true); else window.scrollTo(0,0) });
+  window.addEventListener("load",function(){ if(parse().group) show(true,true); else window.scrollTo(0,0) });
 })();
 
 (function(){
